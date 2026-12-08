@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     private String base = null;          // http://ip:port of the laptop, when connected
     private boolean onRemote = false;    // the remote page is showing (not the connect page)
     private String pendingShare = null;
+    static final String DEFAULT_APPS = "com.whatsapp,com.whatsapp.w4b,com.instagram.android,com.facebook.orca,org.telegram.messenger,com.snapchat.android,calls";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -449,7 +450,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c = null;
                 try {
                     File f = ApkProvider.apk(MainActivity.this); f.getParentFile().mkdirs();
-                    c = (HttpURLConnection) new URL(RELEASE + "Overhead-remote.apk").openConnection();
+                    c = (HttpURLConnection) new URL(RELEASE + BuildConfig.APK).openConnection();
                     c.setConnectTimeout(10000); c.setReadTimeout(30000);
                     InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f);
                     byte[] buf = new byte[16384]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
@@ -471,7 +472,7 @@ public class MainActivity extends Activity {
 
     private boolean notifyAccess() {
         String s = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-        return s != null && s.contains(new ComponentName(this, NotifyService.class).flattenToString());
+        return BuildConfig.NOTIFY && s != null && s.contains(new ComponentName(getPackageName(), "com.overhead.remote.NotifyService").flattenToString());
     }
 
     /* ---------- the sideways gamepad ---------- */
@@ -533,9 +534,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setToken(String t) { prefs.edit().putString("token", t).apply(); }
         @JavascriptInterface public boolean notifyAccess() { return MainActivity.this.notifyAccess(); }
         @JavascriptInterface public void openNotifyAccess() { ui.post(new Runnable() { public void run() { try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } catch (Exception e) { openOutside("https://support.google.com/android"); } } }); }
+        @JavascriptInterface public boolean hasNotify() { return BuildConfig.NOTIFY; }
         @JavascriptInterface public boolean notifyOn() { return prefs.getBoolean("notify", false); }
         @JavascriptInterface public void setNotify(boolean on) { prefs.edit().putBoolean("notify", on).apply(); }
-        @JavascriptInterface public String notifyApps() { return prefs.getString("notifyApps", NotifyService.DEFAULT_APPS); }
+        @JavascriptInterface public String notifyApps() { return prefs.getString("notifyApps", DEFAULT_APPS); }
         @JavascriptInterface public void setNotifyApps(String csv) { prefs.edit().putString("notifyApps", csv).apply(); }
         @JavascriptInterface public boolean notifyText() { return prefs.getBoolean("notifyText", true); }
         @JavascriptInterface public void setNotifyText(boolean on) { prefs.edit().putBoolean("notifyText", on).apply(); }

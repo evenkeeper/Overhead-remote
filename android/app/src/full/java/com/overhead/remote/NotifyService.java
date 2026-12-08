@@ -20,7 +20,6 @@ import java.net.URL;
  * Each notification is one small message to the laptop on your Wi-Fi; nothing else is kept or sent anywhere.
  */
 public class NotifyService extends NotificationListenerService {
-    static final String DEFAULT_APPS = "com.whatsapp,com.whatsapp.w4b,com.instagram.android,com.facebook.orca,org.telegram.messenger,com.snapchat.android,calls";
     private String lastKey = "";
     private long lastAt = 0;
 
@@ -35,7 +34,7 @@ public class NotifyService extends NotificationListenerService {
             if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
             String pkg = sbn.getPackageName();
             boolean call = Notification.CATEGORY_CALL.equals(n.category);
-            String apps = "," + p.getString("notifyApps", DEFAULT_APPS) + ",";
+            String apps = "," + p.getString("notifyApps", MainActivity.DEFAULT_APPS) + ",";
             if (!(apps.contains("," + pkg + ",") || (call && apps.contains(",calls,")))) return;
             if (!call && (n.flags & Notification.FLAG_ONGOING_EVENT) != 0) return;
             Bundle ex = n.extras;

@@ -755,6 +755,12 @@ const NT_APPS = [['com.whatsapp', 'WhatsApp'], ['com.whatsapp.w4b', 'WhatsApp Bu
 function renderNt() {
   if (!APPB || !APPB.notifyOn) return;
   $('#ntCard').hidden = false;
+  if (APPB.hasNotify && !APPB.hasNotify()) {
+    $('#ntT').textContent = 'Not in this version';
+    $('#ntCard').querySelectorAll('.chips').forEach(c => c.hidden = true);
+    $('#ntCard').querySelector('.hint').textContent = 'Google Play Protect blocks apps from outside the Play Store that read notifications, so this version leaves it out. For notifications on the wall, install Overhead-remote-notifications.apk from the GitHub page after turning Play Protect scanning off.';
+    return;
+  }
   const on = APPB.notifyOn(), access = APPB.notifyAccess(), list = (APPB.notifyApps() || '').split(',');
   $('#ntT').textContent = !access ? 'Needs access' : on ? 'On' : 'Off';
   $('#ntOn').classList.toggle('on', on && access); $('#ntTx').classList.toggle('on', APPB.notifyText());

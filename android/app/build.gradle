@@ -24,6 +24,22 @@ android {
         buildConfig true
     }
 
+    // Two versions from the same code. "lite" is the normal app. "full" also shows phone
+    // notifications on the wall, which Google Play Protect blocks unless you turn its scanning off.
+    flavorDimensions 'kind'
+    productFlavors {
+        lite {
+            dimension 'kind'
+            buildConfigField 'boolean', 'NOTIFY', 'false'
+            buildConfigField 'String', 'APK', '"Overhead-remote.apk"'
+        }
+        full {
+            dimension 'kind'
+            buildConfigField 'boolean', 'NOTIFY', 'true'
+            buildConfigField 'String', 'APK', '"Overhead-remote-notifications.apk"'
+        }
+    }
+
     // The signing key is never stored in this repo. The build makes it from the OVERHEAD_KEY_SEED
     // secret (the same key every time), or makes a throwaway key when that secret isn't set.
     def keyFile = file('overhead-remote.p12')
