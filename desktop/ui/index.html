@@ -3077,6 +3077,11 @@ if (OH) {
 }
 setInterval(() => { ramadanTick(); if (st.view === 'home') renderNP(); }, 20000); ramadanTick();
 
+/* hold OK on the on-screen remote = options, like holding the controller's A */
+{ const ok = document.querySelector('#rpad .okb'); if (ok) { let t = null, fired = false;
+  ok.addEventListener('pointerdown', () => { fired = false; clearTimeout(t); t = setTimeout(() => { fired = true; act('hold'); }, 500); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => ok.addEventListener(ev, () => clearTimeout(t)));
+  ok.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true); } }
 /* ===== end of features ===== */
 if (OH) appInit();
 arcInit();
