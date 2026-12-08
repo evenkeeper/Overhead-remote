@@ -54,7 +54,7 @@ const STATES = {
   checking: ['Connecting', 'Reaching your laptop.'],
   searching: ['Looking for your laptop', 'Keep Overhead open on the laptop. The phone has to be on the same Wi-Fi.'],
   nosocket: ['Can’t look for the laptop', 'Type the address shown on the wall, under Settings, then Phone remote.'],
-  lost: ['Can\u2019t reach the laptop', 'It answered, but Windows blocked the connection. On the wall: Settings, Phone remote, Let phones connect.']
+  lost: ['Can\u2019t reach the laptop', 'Looking again. If this keeps happening, on the wall go to Settings, Phone remote, Let phones connect.']
 };
 window.ohState = k => {
   let [t, s] = STATES[k] || STATES.searching;
