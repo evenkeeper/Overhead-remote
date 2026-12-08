@@ -9,7 +9,9 @@ window.ARC = (() => {
   const defs = [];
   let cv = null, g = null, on = false, raf = 0, lastT = 0, mode = 'menu', sel = 0, scroll = 0, cur = null, inst = null, api = null;
   let lvl = 1, pick = 1, menuI = 0, result = null, hooks = {}, fade = 0, t0 = 0;
-  const src = {kb: {}, x: {}, r: {}, ph: {}}, taps = new Set();
+  const src = {kb: {}, k2: {}, x: {}, r: {}, ph: {}}, taps = new Set();
+  /* Two players: player one is the keyboard arrows, the controller or the remote; player two is the phone or W A S D. */
+  const P = [{now: {}, prev: {}}, {now: {}, prev: {}}];
   let prev = {}, now = {}; const rep = {};
 
   /* ---------- saves ---------- */
@@ -21,7 +23,8 @@ window.ARC = (() => {
   /* ---------- input ---------- */
   function readInput(dt) {
     prev = now; now = {};
-    for (const b of BTNS) now[b] = taps.has(b) || !!(src.kb[b] || src.x[b] || src.r[b] || src.ph[b]);
+    for (const b of BTNS) now[b] = taps.has(b) || !!(src.kb[b] || src.k2[b] || src.x[b] || src.r[b] || src.ph[b]);
+    for (const [i, list] of [[0, ['kb', 'x', 'r']], [1, ['ph', 'k2']]]) { P[i].prev = P[i].now; P[i].now = {}; for (const b of BTNS) P[i].now[b] = list.some(k => src[k][b]); }
     taps.clear();
     for (const b of BTNS) { if (now[b] && !prev[b]) rep[b] = .3; else if (now[b]) rep[b] -= dt; }
   }
@@ -81,6 +84,8 @@ window.ARC = (() => {
     lvl = n; mode = 'play'; result = null; t0 = performance.now();
     api = {W, H, PAL, lvl, held, pressed, nav, dir: dirPressed, sfx, rr, circ, line, poly, txt, glow, noglow, rnd, irnd, pick: pickOne, clamp, shuffle, hit,
       score: 0, status: '', get g() { return g; },
+      p1: {held: b => !!P[0].now[b], pressed: b => !!P[0].now[b] && !P[0].prev[b]},
+      p2: {held: b => !!P[1].now[b], pressed: b => !!P[1].now[b] && !P[1].prev[b]},
       win(msg) { if (mode === 'play') end(true, msg); }, lose(msg) { if (mode === 'play') end(false, msg); }};
     inst = cur.make(api);
     fade = 1;
@@ -238,15 +243,16 @@ window.ARC = (() => {
   }
 
   /* ---------- outside world ---------- */
-  const KEYMAP = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a', Z: 'a', x: 'b', X: 'b', Backspace: 'b', a: 'x', A: 'x', s: 'y', S: 'y', Escape: 'start', p: 'start', P: 'start'};
+  const KEY2 = {w: 'up', W: 'up', a: 'left', A: 'left', s: 'down', S: 'down', d: 'right', D: 'right', f: 'a', F: 'a', g: 'b', G: 'b'};
+  const KEYMAP = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'a', ' ': 'a', z: 'a', Z: 'a', x: 'b', X: 'b', Backspace: 'b', c: 'x', C: 'x', v: 'y', V: 'y', Escape: 'start', p: 'start', P: 'start'};
   return {
     def, defs, PAL,
     mount(canvas, h) { cv = canvas; g = cv.getContext('2d'); hooks = h || {}; },
     open() { if (!g) return; on = true; mode = 'menu'; lastT = 0; for (const k in src) src[k] = {}; prev = {}; now = {}; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (hooks.gameMode) hooks.gameMode(true); },
     close() { on = false; cancelAnimationFrame(raf); for (const k in src) src[k] = {}; if (hooks.gameMode) hooks.gameMode(false); if (AC && AC.state === 'running') AC.suspend().catch(() => {}); },
     get active() { return on; },
-    key(e, down) { const b = KEYMAP[e.key]; if (!b) return false; src.kb[b] = down; return true; },
-    set(source, b, down) { if (BTNS.includes(b)) src[source][b] = !!down; },
+    key(e, down) { const k2 = KEY2[e.key]; if (k2) { src.k2[k2] = down; return true; } const b = KEYMAP[e.key]; if (!b) return false; src.kb[b] = down; return true; },
+    set(source, b, down) { if (BTNS.includes(b) && src[source]) src[source][b] = !!down; },
     setAll(source, state) { const s = {}; for (const b of BTNS) s[b] = !!(state && state[b]); src[source] = s; },
     tap(b) { if (BTNS.includes(b)) taps.add(b); },
     stats() { return {games: defs.length, levels: defs.reduce((n, d) => n + d.levels, 0)}; },

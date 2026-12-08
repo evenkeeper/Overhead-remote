@@ -272,12 +272,49 @@ public class MainActivity extends Activity {
     private static final Pattern LINK = Pattern.compile("https?://\\S+");
 
     private void takeShare(Intent i) {
-        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        if (i == null) return;
+        String act = i.getAction(), type = i.getType();
+        if (type != null && (type.startsWith("image/") || type.startsWith("video/"))) {
+            java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
+            if (Intent.ACTION_SEND.equals(act)) { Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); if (u != null) uris.add(u); }
+            else if (Intent.ACTION_SEND_MULTIPLE.equals(act)) { java.util.ArrayList<Uri> l = i.getParcelableArrayListExtra(Intent.EXTRA_STREAM); if (l != null) uris.addAll(l); }
+            if (!uris.isEmpty()) sendMedia(uris);
+            i.setAction(null);
+            return;
+        }
+        if (!Intent.ACTION_SEND.equals(act)) return;
         String text = i.getStringExtra(Intent.EXTRA_TEXT);
         if (text == null) return;
         Matcher m = LINK.matcher(text);
         if (!m.find()) return;
         pendingShare = m.group();
+    }
+
+    /* Photos and videos shared to Overhead go straight to the wall. */
+    private void sendMedia(final java.util.List<Uri> uris) {
+        final String base = prefs.getString("base", null), token = prefs.getString("token", null);
+        if (base == null || token == null) { Toast.makeText(this, "Connect to the wall first, then share again", Toast.LENGTH_LONG).show(); return; }
+        Toast.makeText(this, uris.size() == 1 ? "Sending to the wall" : "Sending " + uris.size() + " to the wall", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() { public void run() {
+            int ok = 0;
+            for (int n = 0; n < uris.size(); n++) {
+                Uri u = uris.get(n); HttpURLConnection c = null;
+                try {
+                    String type = getContentResolver().getType(u); if (type == null) type = "image/jpeg";
+                    boolean last = n == uris.size() - 1;
+                    c = (HttpURLConnection) new URL(base + "/api/photo?token=" + URLEncoder.encode(token, "UTF-8") + "&show=" + (last ? "1" : "0")).openConnection();
+                    c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(5000); c.setReadTimeout(60000);
+                    c.setRequestProperty("Content-Type", type); c.setChunkedStreamingMode(64 * 1024);
+                    InputStream in = getContentResolver().openInputStream(u); java.io.OutputStream out = c.getOutputStream();
+                    byte[] buf = new byte[64 * 1024]; int r; while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                    in.close(); out.close();
+                    if (c.getResponseCode() == 200) ok++;
+                } catch (Exception ignored) {
+                } finally { if (c != null) c.disconnect(); }
+            }
+            final int done = ok;
+            ui.post(new Runnable() { public void run() { Toast.makeText(MainActivity.this, done == uris.size() ? "On the wall" : done == 0 ? "Couldn't reach the wall" : done + " of " + uris.size() + " sent", Toast.LENGTH_SHORT).show(); } });
+        } }).start();
     }
 
     @Override

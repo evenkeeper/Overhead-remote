@@ -1,13 +1,30 @@
-# Overhead remote for Android
+# Overhead
 
-The phone remote for Overhead as a real Android app (Android 7 and newer).
+A laptop-driven smart TV for a ceiling projector: the wall app (Windows, in `desktop/`), and the phone remote (Android, in `android/`, plus a web version any phone can open).
+
+## What it does
+
+- **Apps that remember where you were.** Up to three apps stay open in the background. YouTube, the web and Netflix (through Edge) reopen on the page you left, even after a restart.
+- **Open now.** The Continue folder lists the apps that are still open. Hold OK (or press O) on any app for options: go back, start from the beginning, close it, pin it.
+- **More places to watch:** WATCH IT, OSN+, STARZPLAY, Apple TV+, Kick, next to YouTube, Netflix, Shahid, Crunchyroll and the rest.
+- **News:** world headlines from the BBC, Al Jazeera, the Guardian and NPR, with stocks, gold, oil, Bitcoin and the dollar in pounds. A spoken morning briefing, also after the alarm if you like.
+- **Photos:** share a photo or video from the phone and it opens on the wall. Slideshow included.
+- **Listen:** the Quran from five reciters, and rain, waves, wind, a fireplace and deep noise made live on the laptop.
+- **Ramadan:** suhoor and iftar countdowns, an iftar notice and an optional suhoor alarm.
+- **Phone notifications on the wall:** WhatsApp, Instagram, calls and more, through the Android app.
+- **Now playing** on the home screen and the phone.
+- **Arcade:** 41 games with levels, four of them for two players (player two uses the phone gamepad or W A S D).
+- **Updates by themselves.** Both the laptop app and the Android app check GitHub, download in the background, and the laptop installs while the wall sits idle.
+
+## The phone app
 
 - Finds your laptop on the Wi-Fi by itself. No address, no QR code.
+- Apps tab: open anything on the wall, long-press an open app to close it.
 - The phone's volume buttons change the laptop's volume (turn it off under More > This app).
-- Back closes sheets, then goes back to the remote, then leaves the app.
-- Share a link from YouTube, Netflix, Spotify or any app, choose "Play on the wall", and it opens on the projector.
-- Native vibration on every press. The screen stays on while the app is open.
-- Nothing runs after you leave the app.
+- Share a link, photo or video from any app, choose Overhead, and it plays on the wall.
+- Native vibration on every press. Nothing runs after you leave the app, except the notification relay if you turn it on.
+
+On an iPhone, open the remote's address in Safari and choose Share > Add to Home Screen. It runs full screen like an app.
 
 ## Get the APK: the easy way (GitHub, nothing to install)
 

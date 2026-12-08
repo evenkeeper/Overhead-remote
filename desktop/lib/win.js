@@ -81,6 +81,25 @@ public class OHAudio {
 }
 '@
 `;
+// What Windows says is playing right now (Spotify, YouTube in Edge, anything with media controls).
+const NOW_PS = `
+$global:OHMgr = $null
+function OHAwait($op, $t) {
+  $m = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' })[0].MakeGenericMethod($t)
+  $task = $m.Invoke($null, @($op)); $null = $task.Wait(3000); $task.Result
+}
+function OHNow {
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+  if (-not $global:OHMgr) { $global:OHMgr = OHAwait ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]) }
+  $s = $global:OHMgr.GetCurrentSession()
+  if (-not $s) { return '{}' }
+  $p = OHAwait ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+  $i = $s.GetPlaybackInfo()
+  $o = [ordered]@{ title = [string]$p.Title; artist = [string]$p.Artist; album = [string]$p.AlbumTitle; app = [string]$s.SourceAppUserModelId; status = [string]$i.PlaybackStatus }
+  ($o | ConvertTo-Json -Compress) -replace "[\\r\\n]", ' '
+}
+`;
 function psStart() {
   if (!isWin || ps) return;
   try {
@@ -94,7 +113,7 @@ while ($true) {
   try { $r = Invoke-Expression $l; [Console]::Out.WriteLine("OH|" + $r) } catch { [Console]::Out.WriteLine("OH|ERR") }
   [Console]::Out.Flush()
 }`;
-    fs.writeFileSync(file, AUDIO_CS + loop, 'utf8');
+    fs.writeFileSync(file, AUDIO_CS + NOW_PS + loop, 'utf8');
     ps = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', file], { windowsHide: true });
     ps.stdout.on('data', d => { psBuf += d.toString(); let i; while ((i = psBuf.indexOf('\n')) >= 0) { const line = psBuf.slice(0, i).trim(); psBuf = psBuf.slice(i + 1); if (line.startsWith('OH|')) { const w = psWait.shift(); if (w) w(line.slice(3)); } } });
     ps.on('exit', () => { ps = null; psWait.splice(0).forEach(w => w(null)); });
@@ -113,6 +132,7 @@ async function getVolume() { const r = await psRun('[math]::Round([OHAudio]::Get
 async function setVolume(p) { return psRun(`[OHAudio]::Set(${(Math.max(0, Math.min(100, p)) / 100).toFixed(2)}); 1`); }
 async function setBrightness(p) { return psRun(`(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction Stop | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{Timeout=1; Brightness=${Math.max(0, Math.min(100, Math.round(p)))}} | Out-Null); 1`); }
 async function getBrightness() { const r = await psRun('(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness'); const v = parseInt(r, 10); return Number.isFinite(v) ? v : null; }
+async function nowPlaying() { const r = await psRun('OHNow'); if (!r || r === 'ERR') return null; try { const o = JSON.parse(r); return o && o.title ? o : null; } catch (e) { return null; } }
 function stop() { try { if (ps) ps.stdin.end(); } catch (e) {} }
 
-module.exports = { isWin, hasInput: () => !!u32, hasPad: () => !!xin, VK, key, tap, combo, media, moveBy, moveTo, cursor, click, wheel, wakeDisplay, screenOff, paste, readPad, getVolume, setVolume, getBrightness, setBrightness, psStart, stop };
+module.exports = { isWin, hasInput: () => !!u32, hasPad: () => !!xin, VK, key, tap, combo, media, moveBy, moveTo, cursor, click, wheel, wakeDisplay, screenOff, paste, readPad, getVolume, setVolume, getBrightness, setBrightness, nowPlaying, psStart, stop };

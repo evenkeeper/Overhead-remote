@@ -586,11 +586,56 @@ body.rwide .rgrid{flex:1.4}
 <input type="file" id="photo" accept="image/*" hidden>
 <input type="file" id="saverFile" accept="video/*,image/*" hidden>
 
+<style id="tvos">
+/* Calmer, tvOS-like look: wide tiles with the app's name, solid colour, one soft shadow, no glow. */
+.hero{top:190px;width:1180px}
+.hero .kind{font-size:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.52)}
+.hero h1{font-size:96px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:12px 0 18px}
+.hero p{font-size:27px;line-height:1.42;max-width:760px;color:rgba(255,255,255,.7)}
+.row1{top:470px;height:440px}
+.track{gap:44px;padding:76px 0 0 120px;perspective:1800px}
+.tile{width:300px;height:188px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:0 18px 38px -20px rgba(0,0,0,.75)}
+.tile .fill{opacity:1}
+.tile .spec{opacity:0;background:linear-gradient(118deg,rgba(255,255,255,.32),rgba(255,255,255,0) 42%)}
+.tile .rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.tile .pool{display:none}
+.tile .wm{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 18px;text-align:center;transition:transform .55s var(--spring)}
+.tile .wm svg{width:44px;height:44px;opacity:.92}
+.tile .wm b{font-size:27px;font-weight:800;letter-spacing:-.025em;line-height:1.05;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.18)}
+.tw.f .tile{transform:translate3d(0,-10px,0) scale(1.13) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 46px 70px -26px rgba(0,0,0,.9)}
+.tw.f .spec{opacity:.9}.tw.f .rim{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.tw.f .wm{transform:translateZ(24px)}
+body.flat .tw.f .tile{transform:translate3d(0,-10px,0) scale(1.13)}
+.tw .lbl{display:none}
+.tw.folder .lbl{display:block}
+.tw.folder .tile{background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.tw.folder .fill{opacity:0!important}
+.mini4{grid-template-columns:repeat(4,48px);gap:10px;width:auto;height:auto}
+.mini4 i{width:48px;height:48px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.mini4 svg{width:24px;height:24px}
+.row1.dim .tw:not(.f) .tile{opacity:.5}
+.tw.sm .tile{width:220px;height:138px;border-radius:18px}
+.tw.sm .wm{gap:8px}.tw.sm .wm b{font-size:21px}.tw.sm .wm svg{width:34px;height:34px}
+.tw.sm .lbl{display:block;font-size:19px}
+.tw.sm.f .tile{transform:translate3d(0,-6px,0) scale(1.1)}
+.fgrid{grid-template-columns:repeat(5,220px);gap:44px 40px}
+.qc{border-radius:24px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.qc.f{background:#fff;color:#0b0b10;transform:translate3d(0,-6px,0) scale(1.05);box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+.qc.f small{color:rgba(11,11,16,.58)}
+.qc.f .ic svg{stroke:#fff}
+.chip{background:rgba(255,255,255,.07)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.clock b{font-weight:700!important;letter-spacing:-.03em}
+.launch .big{width:420px;height:262px;border-radius:30px;animation:none;box-shadow:0 50px 100px -30px rgba(0,0,0,.85)}
+.launch h2{font-weight:700;font-size:76px;letter-spacing:-.04em}
+.pill.f{transform:scale(1.05)}
+.launch .big svg{width:64px;height:64px}
+</style>
 <script src="lib/satellite.min.js"></script>
 <script src="arcade/arcade.js"></script>
 <script src="arcade/games-action.js"></script>
 <script src="arcade/games-puzzle.js"></script>
 <script src="arcade/games-board.js"></script>
+<script src="arcade/games-duo.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -658,12 +703,20 @@ const APPS = [
   mk('pv','Prime Video','Films and series','https://www.primevideo.com','primevideo.com','#3aa7ff','#1565c0',['#2a9df4','#00c2ff','#0a2f5c','#040b16'],'tv','Films and series from your Prime account.'),
   mk('dp','Disney+','Films and series','https://www.disneyplus.com','disneyplus.com','#4f7bff','#1b2a8f',['#3d5afe','#00b4d8','#141c5c','#05071a'],'castle','Animation, Marvel, Star Wars and family films.'),
   mk('sh','Shahid','Arabic series','https://shahid.mbc.net','shahid.mbc.net','#21d1b0','#0b7d72',['#16c79a','#2f80ed','#063b33','#03100d'],'clap','Arabic series and films, plus the Ramadan lineup.'),
+  mk('wi','WATCH IT','Egyptian series','https://www.watchit.com','watchit.com','#ffcf4a','#d97706',['#f59e0b','#ef4444','#4a2a00','#120a00'],'clap','Egyptian series and films, and the new Ramadan shows.'),
+  mk('os','OSN+','Series and films','https://osnplus.com','osnplus.com','#7dd3fc','#1d4ed8',['#38bdf8','#6366f1','#0b2a5c','#040a17'],'tv','HBO, Paramount and Arabic originals.'),
+  mk('sz','STARZPLAY','Series and films','https://starzplay.com','starzplay.com','#a5b4fc','#3730a3',['#818cf8','#22d3ee','#1e1b4b','#06071a'],'tv','Hollywood series and films, plus Arabic picks.'),
+  mk('atv','Apple TV+','Originals','https://tv.apple.com','tv.apple.com','#d4d4d8','#3f3f46',['#a1a1aa','#e4e4e7','#18181b','#050505'],'tv','Apple’s own series and films.'),
+  mk('kk','Kick','Live streams','https://kick.com','kick.com','#86efac','#15803d',['#53fc18','#22c55e','#0b3d1c','#031008'],'chat','Live streams from the creators you follow.'),
   mk('tw','Twitch','Live streams','https://www.twitch.tv','twitch.tv','#b088ff','#6441a5',['#9146ff','#ff6fd8','#2a1257','#0a0617'],'chat','Live streams and chat from the channels you follow.','https://www.twitch.tv/search?term='),
   mk('sp','Spotify','Music','https://open.spotify.com','open.spotify.com','#34e383','#0c8a50',['#1ed760','#0fb5a8','#05382a','#03100a'],'sp','Playlists and podcasts, with the wall as one big now playing screen.','https://open.spotify.com/search/'),
   mk('ym','YouTube Music','Music','https://music.youtube.com','music.youtube.com','#ff6b6b','#b3122e',['#ff3b3b','#ffb199','#5c0b16','#120506'],'disc','Songs, albums, live sets and music videos.','https://music.youtube.com/search?q='),
   mk('an','Anghami','Arabic and global music','https://play.anghami.com','play.anghami.com','#c084fc','#6b2bd9',['#a855f7','#ec4899','#2e1065','#0b0616'],'hp','Arabic and international music, with lyrics on screen.'),
   mk('sc','SoundCloud','Mixes and new artists','https://soundcloud.com','soundcloud.com','#ff9a4d','#e8541b',['#ff7a1a','#ffc36b','#5c2508','#120804'],'cloud','DJ mixes, remixes and artists before they blow up.','https://soundcloud.com/search?q='),
-  mk('ac','Arcade','37 games',null,'here','#a78bfa','#db2777',['#8b5cf6','#ec4899','#2e1065','#0b0616'],'arc','Thirty-seven games made for this wall, each with its own levels. Play with the controller, the keyboard or your phone.'),
+  mk('news','News','World and markets',null,'here','#e2e8f0','#475569',['#94a3b8','#38bdf8','#111827','#05070c'],'news','Headlines from the BBC, Al Jazeera, the Guardian and NPR, with stocks, gold, oil and the pound.'),
+  mk('ph','Photos','From your phone',null,'here','#fda4af','#be185d',['#fb7185','#f59e0b','#4c0519','#120306'],'img','Photos and videos you share from your phone, full screen or as a slideshow.'),
+  mk('snd','Listen','Quran and sleep sounds',null,'here','#99f6e4','#0f766e',['#2dd4bf','#0ea5e9','#063b33','#020c0b'],'crescent','Five reciters of the Quran, and rain, waves, wind and a fireplace for falling asleep.'),
+  mk('ac','Arcade','41 games',null,'here','#a78bfa','#db2777',['#8b5cf6','#ec4899','#2e1065','#0b0616'],'arc','Forty-one games made for this wall, four of them for two players, each with its own levels. Play with the controller, the keyboard or your phone.'),
   mk('gm','Retro games','Emulators',null,'RetroArch','#9478ff','#4a2bd4',['#7c5cff','#00d2d3','#1b1150','#070818'],'joy','Every classic console in one shelf, played with the controller in your hand.'),
   mk('xb','Xbox Cloud','Cloud gaming','https://www.xbox.com/play','xbox.com/play','#4ade80','#107c10',['#22c55e','#16a34a','#0b3d1c','#031008'],'gm','Game Pass games streamed to the wall. Your controller just works.'),
   mk('gf','GeForce NOW','Cloud gaming','https://play.geforcenow.com','play.geforcenow.com','#a3e635','#4c8a0a',['#76b900','#3fd1a8','#203d00','#071000'],'bolt','Your PC game library, running on a server instead of your laptop.'),
@@ -683,9 +736,10 @@ const APPS = [
 ];
 APP_SET();
 const APP = Object.fromEntries(APPS.map(a => [a.id, a]));
-function APP_SET() { APPS.find(a => a.id === 'ac').view = 'arcv'; APPS.find(a => a.id === 'sky').view = 'skyv'; APPS.find(a => a.id === 'orb').view = 'orbv'; }
+function APP_SET() { APPS.find(a => a.id === 'news').view = 'newsv'; APPS.find(a => a.id === 'ph').view = 'photov'; APPS.find(a => a.id === 'snd').view = 'sndv'; APPS.find(a => a.id === 'ac').view = 'arcv'; APPS.find(a => a.id === 'sky').view = 'skyv'; APPS.find(a => a.id === 'orb').view = 'orbv'; }
 const FOLDERS = [
-  {id:'f-watch',name:'Watch',apps:['yt','nf','cr','pv','dp','sh','tw'],pal:['#ff4757','#7b2ff7','#3d0a2a','#0b0610']},
+  {id:'f-today',name:'Today',apps:['news','ph','snd','sky'],pal:['#94a3b8','#2dd4bf','#111827','#05070c']},
+  {id:'f-watch',name:'Watch',apps:['yt','nf','cr','sh','wi','os','sz','pv','dp','atv','tw','kk'],pal:['#ff4757','#7b2ff7','#3d0a2a','#0b0610']},
   {id:'f-music',name:'Music',apps:['sp','ym','an','sc'],pal:['#1ed760','#a855f7','#0b3d2a','#05100b']},
   {id:'f-play',name:'Play',apps:['ac','gm','xb','gf','ch','pk'],pal:['#7c5cff','#22c55e','#1b1150','#070818']},
   {id:'f-space',name:'Space',apps:['sky','orb','apod','earth','cams'],pal:['#4c5bd6','#f59e0b','#141a52','#03040c']},
@@ -729,7 +783,7 @@ const standalone = window.top === window;
 const OH = window.overhead || null;
 if (OH) { document.body.classList.add('app'); st.ctx = 'ui'; }
 const away = () => !!OH && st.ctx !== 'ui';
-const MODES = {yt:'tv',nf:'edge',cr:'edge',pv:'edge',dp:'edge',sh:'edge',an:'edge',xb:'edge',gf:'edge',sp:'spotify',gm:'retro'};
+const MODES = {yt:'tv',nf:'edge',cr:'edge',pv:'edge',dp:'edge',sh:'edge',wi:'edge',os:'edge',sz:'edge',atv:'edge',an:'edge',xb:'edge',gf:'edge',sp:'spotify',gm:'retro'};
 let CFG = null, CAL = {ok: false, events: []};
 
 /* ---------- background ---------- */
@@ -798,16 +852,19 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 /* ---------- home ---------- */
-const tileHTML = a => `<div class="tile"><div class="fill" style="background:${a.grad}"></div><div class="spec"></div><div class="rim"></div><div class="sw"></div>${svg(ICON[a.icon], 1.5)}<div class="pool" style="background:radial-gradient(closest-side,${a.pal[0]}aa,${a.pal[0]}00)"></div></div>`;
+const tileHTML = a => `<div class="tile"><div class="fill" style="background:${a.grad}"></div><div class="spec"></div><div class="rim"></div><div class="sw"></div><div class="wm">${svg(ICON[a.icon], 1.6)}<b>${a.name}</b></div><div class="pool" style="background:radial-gradient(closest-side,${a.pal[0]}aa,${a.pal[0]}00)"></div></div>`;
 const folderTile = f => `<div class="tile"><div class="fill" style="background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.1))"></div><div class="spec"></div><div class="rim"></div><div class="sw"></div><div class="mini4">${f.apps.slice(0, 4).map(id => `<i style="background:${APP[id].grad}">${svg(ICON[APP[id].icon], 2)}</i>`).join('')}</div><div class="pool" style="background:radial-gradient(closest-side,${f.pal[0]}99,${f.pal[0]}00)"></div></div>`;
 let ROW = [], tws = [];
+const TILE_STEP = 344;
 function buildRow() {
-  const rec = (S.recent || []).map(r => ({a: APP[r.id], q: r.q})).filter(x => x.a);
-  const RF = rec.length ? [{id: 'f-recent', name: 'Continue', items: rec, apps: rec.map(x => x.a.id), pal: rec[0].a.pal, desc: S.recentSample ? 'Pick up what you opened last. These are samples until you use Overhead.' : 'Pick up what you opened last.'}] : [];
+  const live = (st.running || []).map(r => ({a: APP[r.id], q: '', run: true, title: r.title})).filter(x => x.a);
+  const rec = [...live, ...(S.recent || []).map(r => ({a: APP[r.id], q: r.q})).filter(x => x.a && !(live.some(l => l.a === x.a) && !x.q))];
+  const RF = rec.length ? [{id: 'f-recent', name: 'Continue', items: rec, apps: rec.map(x => x.a.id), pal: rec[0].a.pal, desc: live.length ? `${live.length === 1 ? live[0].a.name + ' is' : live.length + ' apps are'} still open. Hold OK on one to close it or start over.` : S.recentSample ? 'Pick up what you opened last. These are samples until you use Overhead.' : 'Pick up what you opened last.'}] : [];
   ROW = [...RF, ...S.pins.filter(id => APP[id]).map(id => APP[id]), ...FOLDERS];
   $('#track').innerHTML = ROW.map((it, i) => `<div class="tw${it.apps ? ' folder' : ''}" data-i="${i}">${it.apps ? folderTile(it) : tileHTML(it)}<div class="lbl">${it.name}</div></div>`).join('');
   tws = [...document.querySelectorAll('#track .tw')];
   st.i[0] = Math.min(st.i[0], ROW.length - 1);
+  if (typeof markTiles === 'function') markTiles();
   heroKey = '';
 }
 $('#row2').innerHTML = QUICK.map((q, i) => `<button class="qc gl" data-i="${i}" style="--qa:${q.qa}" tabindex="-1"><span class="ic">${svg(ICON[q.id], 1.7)}</span><span><b>${q.name}</b><small id="qs-${q.id}"></small></span></button>`).join('');
@@ -820,8 +877,8 @@ function renderHome(moved) {
   qcs.forEach((t, i) => t.classList.toggle('f', st.row === 1 && i === st.i[1]));
   $('#row1').classList.toggle('dim', st.row === 1);
   $('#row2').classList.toggle('dim', st.row === 0);
-  const k = Math.max(0, Math.min(st.i[0] - 3, ROW.length - 6));
-  $('#track').style.transform = `translate3d(${-k * 266}px,0,0)`;
+  const k = Math.max(0, Math.min(st.i[0] - 2, ROW.length - 5));
+  $('#track').style.transform = `translate3d(${-k * TILE_STEP}px,0,0)`;
   if (moved && st.row === 0) { const t = tws[st.i[0]]; t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
   const it = focusItem();
   if (it.id !== heroKey) {
@@ -857,17 +914,21 @@ function show(v) {
   document.body.classList.toggle('arc', v === 'arcv' || v === 'saver');
   st.view = v;
   const ov = OVER.includes(v);
-  ['home','launch','settings','sleep','folder','search','saver','wake','bed','mood','skyv','orbv','arcv'].forEach(x => $('#' + x).classList.toggle('on', x === v || (x === 'home' && ov)));
+  ['home','launch','settings','sleep','folder','search','saver','wake','bed','mood','skyv','orbv','arcv','newsv','photov','sndv'].forEach(x => { const e = $('#' + x); if (e) e.classList.toggle('on', x === v || (x === 'home' && ov)); });
+  if (v !== 'home' && typeof renderNP === 'function') renderNP();
   document.body.classList.toggle('ov', ov);
-  $('.top').style.opacity = ['launch','sleep','saver','wake','skyv','orbv','arcv'].includes(v) ? 0 : 1;
+  $('.top').style.opacity = ['launch','sleep','saver','wake','skyv','orbv','arcv','newsv','photov','sndv'].includes(v) ? 0 : 1;
   hints(); remoteUI();
 }
 const PADMODE = () => st.input === 'pad';
 function hints() {
   const K = (k, p) => PADMODE() ? `<span class="k pad">${p}</span>` : `<span class="k">${k}</span>`;
   const m = {
-    home: [[K('Enter','A'),'Open'],[K('/','X'),'Search'],[K('M','Y'),st.music ? 'Pause music' : 'Music'],[K('S','≡'),'Settings']],
-    folder: [[K('Enter','A'),'Open'],[K('Esc','B'),'Close folder']],
+    home: [[K('Enter','A'),'Open'],[K('O','Hold A'),'Options'],[K('/','X'),'Search'],[K('M','Y'),st.music ? 'Pause music' : 'Music'],[K('S','≡'),'Settings']],
+    folder: [[K('Enter','A'),'Open'],[K('O','Hold A'),'Close or restart'],[K('Esc','B'),'Close folder']],
+    newsv: [[K('↑ ↓','▲▼'),'Stories'],[K('Enter','A'),'Read'],[K('M','Y'),'Listen'],[K('Esc','B'),'Back']],
+    photov: [[K('Arrows','✚'),'Move'],[K('Enter','A'),'View'],[K('M','Y'),'Slideshow'],[K('Esc','B'),'Back']],
+    sndv: [[K('↑ ↓','▲▼'),'Choose'],[K('← →','◀▶'),'Surah'],[K('Enter','A'),'Play or stop'],[K('Esc','B'),'Back, keeps playing']],
     search: PADMODE() ? [[K('Enter','A'),'Type or search'],[K('Esc','B'),'Close']] : [['','Type on your keyboard'],[K('Enter','A'),'Search'],[K('Esc','B'),'Close']],
     launch: [[K('Enter','A'),'Select'],[K('Esc','B'),'Back']],
     settings: [[K('Enter','A'),'Select'],[K('← →','◀▶'),'Change'],[K('Esc','B'),'Back']],
@@ -899,8 +960,8 @@ function openApp(a, el, opt = {}) {
   setAmbient(a.pal);
   if (st.music && S.duck && (!a.view || a.view === 'arcv')) { stopMusic(true); st.resume = true; }
   anim.onfinish = () => {
-    if (a.view) { show(a.view); if (a.view === 'skyv') renderSkyNight(); else if (a.view === 'arcv') arcOpen(); else renderOrb(); z.animate([{opacity: 1}, {opacity: 0}], {duration: 520, easing: 'ease', fill: 'forwards'}); return; }
-    $('#lBig').style.background = a.grad; $('#lBig').innerHTML = svg(ICON[a.icon], 1.5);
+    if (a.view) { show(a.view); if (a.view === 'skyv') renderSkyNight(); else if (a.view === 'arcv') arcOpen(); else if (window.VOPEN && VOPEN[a.view]) VOPEN[a.view](); else renderOrb(); z.animate([{opacity: 1}, {opacity: 0}], {duration: 520, easing: 'ease', fill: 'forwards'}); return; }
+    $('#lBig').style.background = a.grad; $('#lBig').innerHTML = `<div class="wm" style="display:flex;flex-direction:column;align-items:center;gap:16px">${svg(ICON[a.icon], 1.5)}<b style="font-size:40px;font-weight:800;letter-spacing:-.03em">${a.name}</b></div>`;
     $('#lName').textContent = a.name;
     $('#lSt').textContent = opt.q ? `Searching for \u201c${opt.q}\u201d` : opt.phone ? `Sent from your phone \u00b7 ${opt.phone}` : (a.url ? 'Connecting to ' + a.host : 'Getting your library ready');
     $('#launch').classList.remove('go', 'ready');
@@ -923,7 +984,7 @@ function launchReady(a) {
     $('#lActs').innerHTML = `<button class="pill sec">Back to home</button>`;
     $('#launch').classList.add('ready'); st.lf = 0; launchFocus();
     st.appOpen = true;
-    OH.openApp({id: a.id, name: a.name, url: o.url || a.url || '', mode, q: o.q || ''});
+    OH.openApp({id: a.id, name: a.name, url: o.url || a.url || '', mode, q: o.q || '', explicit: !!(o.url || o.q)});
     return;
   }
   const url = st.launchOpt.url || a.url;
@@ -958,13 +1019,14 @@ function closeLaunch() {
 function openFolder(f, el) {
   sfx('open'); st.folder = f; st.fi = 0; st.fitems = f.items || f.apps.map(id => ({a: APP[id]}));
   $('#fName').textContent = f.name; $('#fCount').textContent = st.fitems.length + (f.items ? ' recent' : ' apps');
-  $('#fgrid').innerHTML = st.fitems.map((x, i) => `<div class="tw sm" data-fi="${i}">${tileHTML(x.a)}<div class="lbl">${x.q ? '\u201c' + esc(x.q) + '\u201d' : x.a.name}</div></div>`).join('');
+  $('#fgrid').innerHTML = st.fitems.map((x, i) => `<div class="tw sm" data-fi="${i}">${x.run ? '<i class="rdot"></i>' : ''}${tileHTML(x.a)}<div class="lbl">${x.q ? '\u201c' + esc(x.q) + '\u201d' : x.a.name}</div></div>`).join('');
   show('folder'); renderFolder();
 }
 function renderFolder() {
   const f = st.folder; if (!f) return;
   document.querySelectorAll('#fgrid .tw').forEach((t, i) => t.classList.toggle('f', i === st.fi));
   const x = st.fitems[st.fi], a = x.a;
+  if (x.run) { $('#fDesc').innerHTML = `<b>${a.name}</b><span>Open now${x.title ? ' \u00b7 ' + esc(x.title.slice(0, 70)) : ''}</span>Press OK to go back to it. Hold OK to close it or start over.`; setAmbient(a.pal); return; }
   $('#fDesc').innerHTML = x.q ? `<b>\u201c${esc(x.q)}\u201d</b><span>${a.name}</span>Search it again on ${a.name}.` : `<b>${a.name}</b><span>${a.kind}</span>${a.desc}`;
   setAmbient(a.pal);
 }
@@ -1084,7 +1146,7 @@ function renderSettings() {
       else if (it.type === 'pin') { const a = APP[it.id]; lead = `<i class="pic" style="background:${a.grad}">${svg(ICON[a.icon], 2)}</i>`; ctl = `<span class="tg${S.pins.includes(it.id) ? ' on' : ''}"></span>`; }
       else if (it.type === 'range') ctl = `<span class="val"><span class="ar">‹</span><span class="meter"><i style="width:${S.vol}%"></i></span><span style="width:70px;text-align:right">${S.vol}%</span><span class="ar">›</span></span>`;
       else if (it.type === 'enum') ctl = `<span class="val"><span class="ar">‹</span>${it.f ? it.f(S[it.k]) : S[it.k]}<span class="ar">›</span></span>`;
-      else if (it.type === 'act') { const L = {quit: 'Close', newCode: 'New code', forget: 'Unpair', calNow: 'Refresh', fwfix: 'Fix', test: st.music ? 'Pause' : 'Play', full: OH ? 'Switch' : document.fullscreenElement ? 'Turn off' : 'Turn on', testAlarm: 'Try it', pickSaver: 'Choose', previewSaver: 'Start', testPrayer: 'Show', testDhikr: 'Show', testNotif: 'Send', previewWind: 'Try it'}; ctl = `<span class="val">${L[it.k]}</span>`; if (it.k === 'pickSaver') D = st.saverName ? 'Using ' + esc(st.saverName.slice(0, 50)) : 'A video or picture from this laptop'; }
+      else if (it.type === 'act') { const L = {quit: 'Close', newCode: 'New code', forget: 'Unpair', calNow: 'Refresh', fwfix: 'Fix', test: st.music ? 'Pause' : 'Play', full: OH ? 'Switch' : document.fullscreenElement ? 'Turn off' : 'Turn on', testAlarm: 'Try it', pickSaver: 'Choose', previewSaver: 'Start', testPrayer: 'Show', testDhikr: 'Show', testNotif: 'Send', previewWind: 'Try it', testBrief: 'Listen', updNow: CFG && CFG.update && CFG.update.status === 'ready' ? 'Install' : 'Check'}; ctl = `<span class="val">${L[it.k]}</span>`; if (it.k === 'pickSaver') D = st.saverName ? 'Using ' + esc(st.saverName.slice(0, 50)) : 'A video or picture from this laptop'; }
       return `<button class="si${f}${sub}" data-si="${i}" tabindex="-1"><span style="display:flex;align-items:center;gap:20px">${lead}<span><span class="t">${T}</span>${D ? `<br><span class="d">${D}</span>` : ''}</span></span>${ctl}</button>`;
     }).join('') + `</div></div>`;
   }
@@ -1115,6 +1177,7 @@ function setVal(it, dir) {
     else if (it.k === 'testNotif') return sampleNotif();
     else if (it.k === 'previewWind') return windPreview();
     else if (APPACT[it.k]) return APPACT[it.k]();
+    else if (window.EXTRA_ACT && EXTRA_ACT[it.k]) return EXTRA_ACT[it.k]();
   }
   if (it.k === 'city') fetchWx();
   if (it.k === 'dhikr') st.dkAt = 0;
@@ -1221,6 +1284,8 @@ function act(a) {
   if (st.view === 'saver') return exitSaver();
   if (st.view === 'wake') return wakeKey(a);
   if (st.view === 'bed') return bedKey(a);
+  if (st.opt) return optKey(a);
+  if (a === 'hold') return holdKey();
   if (st.view === 'sleep') { if (a === 'ok' && !st.slept) { st.sleepEnd += 15 * 60000; toast('15 more minutes'); tick(); return; } return endSleep(); }
   if (a === 'home') { if (st.view === 'home') { st.row = 0; return renderHome(); } return goHome(); }
   if (a === 'music') return toggleMusic();
@@ -1233,6 +1298,7 @@ function act(a) {
   if (st.view === 'skyv') return skyKey(a);
   if (st.view === 'orbv') return orbKey(a);
   if (st.view === 'settings') return settingsKey(a);
+  if (window.VKEY && VKEY[st.view]) return VKEY[st.view](a);
   if (st.view === 'folder') return folderKey(a);
   if (st.view === 'search') return searchKey(a);
   if (st.view === 'launch') {
@@ -1247,8 +1313,8 @@ function act(a) {
     const dx = a === 'left' ? -1 : 1, n = Math.max(0, Math.min(max, st.i[r] + dx));
     if (n !== st.i[r]) { st.i[r] = n; sfx('move'); if (r === 0) tiltKick(dx); renderHome(true); } else sfx('edge');
   } else if (a === 'down' && r === 0) {
-    const k = Math.max(0, Math.min(st.i[0] - 3, ROW.length - 6));
-    st.row = 1; st.i[1] = Math.max(0, Math.min(QUICK.length - 1, Math.round((st.i[0] - k) * 266 / 284))); sfx('move'); renderHome();
+    const k = Math.max(0, Math.min(st.i[0] - 2, ROW.length - 5));
+    st.row = 1; st.i[1] = Math.max(0, Math.min(QUICK.length - 1, Math.round((st.i[0] - k) * TILE_STEP / 284))); sfx('move'); renderHome();
   } else if (a === 'up' && r === 1) { st.row = 0; sfx('move'); renderHome(true); }
   else if (a === 'ok') activate();
   else if (a === 'back' && r === 1) { st.row = 0; sfx('move'); renderHome(true); }
@@ -1272,7 +1338,7 @@ function toggleFull() {
 }
 document.addEventListener('fullscreenchange', () => { quickText(); if (st.view === 'settings') renderSettings(); });
 
-const KEYS = {r:'remote',R:'remote','/':'search',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',h:'home',H:'home',m:'music',M:'music',s:'menu',S:'menu',f:'full',F:'full'};
+const KEYS = {o:'hold',O:'hold',ContextMenu:'hold',r:'remote',R:'remote','/':'search',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Enter:'ok',' ':'ok',Escape:'back',Backspace:'back',h:'home',H:'home',m:'music',M:'music',s:'menu',S:'menu',f:'full',F:'full'};
 addEventListener('keyup', e => { if (st.view === 'arcv') ARC.key(e, false); });
 addEventListener('keydown', e => {
   if (st.view === 'arcv' && !e.ctrlKey && !e.altKey && !e.metaKey && ARC.key(e, true)) { e.preventDefault(); poke(); return; }
@@ -1631,7 +1697,7 @@ function wakeKey(a) {
   if (a === 'back' || a === 'home') return stopAlarm();
 }
 function snooze() { stopChime(); st.snoozeAt = Date.now() + 10 * 60000; show('home'); heroKey = ''; renderHome(); toast('Snoozed for 10 minutes'); }
-function stopAlarm() { stopChime(); st.snoozeAt = 0; show('home'); heroKey = ''; renderHome(); toast('Good morning' + (st.wx ? `. ${Math.round(st.wx.t)}° outside` : '')); }
+function stopAlarm() { stopChime(); st.snoozeAt = 0; show('home'); heroKey = ''; renderHome(); toast('Good morning' + (st.wx ? `. ${Math.round(st.wx.t)}° outside` : '')); if (S.briefing && typeof speakBriefing === 'function') setTimeout(speakBriefing, 1800); }
 
 /* ---------- bedtime ---------- */
 function openBed() {
@@ -1744,11 +1810,13 @@ function prayerTick() {
   const c = $('#prChip'); if (!S.prayer) { c.style.display = 'none'; return; }
   const n = nextPrayer(), mins = Math.ceil((n.t - Date.now()) / 60000);
   c.style.display = 'flex'; $('#prText').textContent = mins <= 60 ? `${n.name} in ${mins} min` : `${n.name} ${fmt(n.t)}`;
+  if (typeof ramadanTick === 'function') ramadanTick();
   const now = new Date(), t = prayerTimes(now);
   t.forEach((pt, i) => { if (i === 1) return; const key = PNAMES[i] + now.toDateString(); if (now >= pt && now - pt < 60000 && st.prKey !== key) { st.prKey = key; if (S.prayerNote) prayerNotice(PNAMES[i]); } });
 }
 function prayerNotice(name) {
-  notify({icon: 'crescent', color: 'linear-gradient(150deg,#e9d8a6,#b08d3c)', app: 'Prayer', title: `It’s time for ${name}`, body: `${fmt(new Date())} in ${S.city}. Music pauses for a moment.`, force: true});
+  const iftar = name === 'Maghrib' && typeof isRamadan === 'function' && isRamadan();
+  notify({icon: 'crescent', color: 'linear-gradient(150deg,#e9d8a6,#b08d3c)', app: iftar ? 'Ramadan' : 'Prayer', title: iftar ? 'It’s time for iftar' : `It’s time for ${name}`, body: `${fmt(new Date())} in ${S.city}. Music pauses for a moment.`, force: true});
   if (st.music) { stopMusic(true); st.resume = true; setTimeout(() => { if (st.resume && st.view !== 'sleep') { st.resume = false; startMusic(); } }, 5 * 60000); }
 }
 const DHIKR = [['SubhanAllah','Glory be to God'],['Alhamdulillah','All praise is due to God'],['Allahu Akbar','God is the greatest'],['La ilaha illa Allah','There is no god but God'],['Astaghfirullah','I seek God’s forgiveness'],['SubhanAllahi wa bihamdihi','Glory and praise be to God']];
@@ -2130,6 +2198,7 @@ function appSettings() {
   ]});
   SECS.find(s => s.id === 'ctrl').sub = 'Xbox controllers work everywhere, even inside Netflix. Hold View and Menu together, or press the Xbox button, to come back here from any app.';
   SECS.find(s => s.id === 'about').sub = '';
+  featureSettings();
 }
 const INFO = {
   fwinfo: () => { const f = CFG && CFG.firewall; if (!CFG || !CFG.isWin) return 'Only needed on Windows'; if (!f || !f.known) return 'Checking'; return f.ok ? 'Phones are allowed in' : `Windows is blocking phones${f.category === 'Public' ? ' because this Wi-Fi is set to Public' : ''}. Choose Let phones connect.`; },
@@ -2322,7 +2391,7 @@ function handleRemote(m) {
       if (k === 'sleepmode') return requestSleep();
       if (k === 'mood') { if (st.view === 'launch') closeLaunch(); leaveOverlays(); return openMood(); }
       if (k === 'skynow') { if (st.view === 'launch') closeLaunch(); leaveOverlays(); return openApp(APP.sky); }
-      if (!['up','down','left','right','ok','back','home','music','search','menu','mood','full'].includes(k)) return;
+      if (!['up','down','left','right','ok','back','home','music','search','menu','mood','full','hold'].includes(k)) return;
       act(k); flashMap(k); return;
     }
     case 'text': {
@@ -2342,6 +2411,7 @@ function handleRemote(m) {
       if (typeof m.on !== 'boolean' || m.on !== st.music) toggleMusic(); return;
     case 'alarm': return setAlarm(m.h, m.m, m.label);
     case 'window': if (st.view === 'launch') closeLaunch(); return openWindowFull();
+    case 'open': case 'name': case 'briefing': case 'photos': case 'slideshow': case 'player': if (window.REMOTE_X) REMOTE_X[m.t](m); return;
     case 'pad': {
       if (st.view === 'arcv') return ARC.set('ph', m.b, m.d);
       if (!m.d) return;
@@ -2496,6 +2566,518 @@ function openWindowFull() {
 const CLOCKK = {Small: .6, Medium: 1, Large: 1.45, Huge: 2};
 function clockStyle() { const c = $('#svc'); if (!c) return; c.style.display = S.saverClock ? '' : 'none'; c.style.transform = `scale(${CLOCKK[S.clockSize] || 1})`; }
 
+/* ===== features: running apps, options, news, photos, Quran and sounds, Ramadan, briefing, phone alerts, updates ===== */
+/* Overhead: running apps, options, news, photos, Quran and sounds, Ramadan, briefing, phone alerts and updates.
+   Loaded after the main script, so it shares its globals (S, st, $, show, toast and the rest). */
+
+/* ---------- styles and views ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+/* options sheet (hold OK) */
+#opt{position:absolute;inset:0;z-index:28;display:grid;place-items:center;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#opt.on{opacity:1;visibility:visible}
+#opt .osh{width:640px;padding:34px;border-radius:36px;background:rgba(28,28,34,.86);backdrop-filter:blur(40px) saturate(150%);-webkit-backdrop-filter:blur(40px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 40px 100px rgba(0,0,0,.6);transform:scale(.94);transition:transform .45s var(--spring)}
+#opt.on .card{transform:none}
+#opt .ohd{display:flex;align-items:center;gap:22px;margin-bottom:22px}
+#opt .oicn{width:96px;height:60px;border-radius:14px;display:grid;place-items:center;flex:none}
+#opt .oicn svg{width:30px;height:30px}
+#opt .ohd b{display:block;font-size:32px;font-weight:700;letter-spacing:-.02em}
+#opt .ohd span{font-size:20px;color:var(--mute)}
+#opt .oit{display:flex;align-items:center;gap:18px;width:100%;height:76px;padding:0 24px;border-radius:20px;font-size:25px;font-weight:600;color:rgba(255,255,255,.86);transition:background .2s,transform .35s var(--spring)}
+#opt .oit svg{width:26px;height:26px;opacity:.8}
+#opt .oit.f{background:#fff;color:#0b0b10;transform:scale(1.03)}
+#opt .oit.f svg{stroke:#0b0b10}
+#opt .oit.red{color:#ff8a8a}#opt .oit.red.f{color:#b91c1c;background:#fff}
+.tw .rdot,.fgrid .rdot{position:absolute;right:14px;top:14px;width:12px;height:12px;border-radius:6px;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.25),0 0 14px rgba(255,255,255,.8);z-index:3}
+.tw{position:relative}
+
+/* news */
+.newsv{background:#06070b}
+.newsv .nbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.32;filter:blur(2px) saturate(1.1);transition:background-image .6s}
+.newsv .nbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#06070b 18%,rgba(6,7,11,.75) 55%,rgba(6,7,11,.92)),linear-gradient(0deg,#06070b,transparent 40%)}
+.newsv .nhead{position:absolute;left:120px;top:70px;display:flex;align-items:baseline;gap:24px}
+.newsv .nhead h2{margin:0;font-size:54px;font-weight:700;letter-spacing:-.03em}
+.newsv .nhead span{font-size:22px;color:var(--mute)}
+.newsv .feat{position:absolute;left:120px;top:210px;width:900px}
+.newsv .feat .src{font-size:22px;font-weight:700;color:#93c5fd;letter-spacing:.02em;text-transform:uppercase}
+.newsv .feat h1{margin:14px 0 20px;font-size:64px;line-height:1.08;font-weight:700;letter-spacing:-.03em}
+.newsv .feat p{margin:0;font-size:27px;line-height:1.45;color:rgba(235,238,248,.78)}
+.newsv .feat .img{width:900px;height:300px;border-radius:28px;background-size:cover;background-position:center;margin-bottom:30px;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+.newsv .nlist{position:absolute;right:90px;top:190px;width:720px;height:600px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent)}
+.newsv .nl{transition:transform .5s var(--spring)}
+.newsv .ni{display:flex;gap:18px;align-items:flex-start;padding:18px 22px;border-radius:22px;transition:background .25s,transform .4s var(--spring)}
+.newsv .ni b{display:block;font-size:23px;line-height:1.3;font-weight:600;color:rgba(255,255,255,.86)}
+.newsv .ni small{font-size:17px;color:var(--mute);font-weight:600}
+.newsv .ni.f{background:rgba(255,255,255,.12);transform:scale(1.02)}
+.newsv .ni.f b{color:#fff}
+.newsv .ni.listen b{color:#c4b5fd}
+.newsv .mk{position:absolute;left:120px;right:90px;bottom:48px;display:flex;gap:16px;overflow:hidden}
+.newsv .mq{flex:none;width:236px;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.newsv .mq small{display:block;font-size:16px;color:var(--mute);font-weight:600}
+.newsv .mq b{font-size:25px;font-weight:700;letter-spacing:-.01em}
+.newsv .mq i{font-style:normal;font-size:17px;font-weight:700;margin-left:8px}
+.newsv .mq svg{display:block;width:196px;height:34px;margin-top:6px}
+.up{color:#4ade80}.dn{color:#f87171}
+
+/* photos */
+.photov{background:#000}
+.photov .pgrid{position:absolute;left:120px;right:120px;top:190px;display:grid;grid-template-columns:repeat(5,1fr);gap:26px;transition:transform .5s var(--spring)}
+.photov .pc{aspect-ratio:16/10;border-radius:22px;background:#15161c center/cover;position:relative;transition:transform .45s var(--spring),box-shadow .3s}
+.photov .pc.f{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 30px 70px rgba(0,0,0,.7);z-index:2}
+.photov .pc.vid::after{content:"";position:absolute;left:14px;bottom:14px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.photov .phead{position:absolute;left:120px;top:70px}
+.photov .phead h2{margin:0;font-size:54px;font-weight:700;letter-spacing:-.03em}
+.photov .phead span{font-size:22px;color:var(--mute)}
+.photov .pempty{position:absolute;left:120px;top:260px;width:900px;font-size:30px;line-height:1.5;color:rgba(255,255,255,.75)}
+.photov .pempty b{display:block;font-size:44px;color:#fff;margin-bottom:12px;letter-spacing:-.02em}
+.photov .big{position:absolute;inset:0;background:#000;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.photov .big.on{opacity:1;visibility:visible}
+.photov .big img,.photov .big video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 1.2s}
+.photov .big.kb img.cur{animation:kb 9s ease-out both}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08)}}
+.photov .cap{position:absolute;left:60px;bottom:40px;font-size:20px;color:rgba(255,255,255,.7);padding:10px 18px;border-radius:16px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .4s}
+.photov .big.ui .cap{opacity:1}
+
+/* Quran and sounds */
+.sndv{background:radial-gradient(120% 90% at 80% 10%,#123b38,#050809 60%)}
+.sndv .shead{position:absolute;left:120px;top:70px}
+.sndv .shead h2{margin:0;font-size:54px;font-weight:700;letter-spacing:-.03em}
+.sndv .slist2{position:absolute;left:120px;top:190px;width:640px}
+.sndv .sg{font-size:18px;font-weight:700;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:22px 0 10px 22px}
+.sndv .so{display:flex;align-items:center;gap:18px;height:66px;padding:0 22px;border-radius:20px;font-size:24px;font-weight:600;color:rgba(255,255,255,.82);transition:background .2s,transform .35s var(--spring)}
+.sndv .so svg{width:26px;height:26px;flex:none}
+.sndv .so{white-space:nowrap}
+.sndv .so.f{background:#fff;color:#0b0b10;transform:scale(1.03)}
+.sndv .so .eqs{margin-left:auto;display:flex;gap:3px;align-items:flex-end;height:18px;opacity:0}
+.sndv .so.on .eqs{opacity:1}
+.sndv .so .eqs i{width:4px;border-radius:2px;background:currentColor;animation:eqb .9s ease-in-out infinite alternate}
+.sndv .so .eqs i:nth-child(2){animation-delay:.2s}.sndv .so .eqs i:nth-child(3){animation-delay:.4s}
+@keyframes eqb{from{height:4px}to{height:18px}}
+.sndv .now{position:absolute;left:880px;top:230px;width:900px}
+.sndv .now small{font-size:22px;font-weight:700;color:#5eead4;letter-spacing:.04em;text-transform:uppercase}
+.sndv .now h1{margin:12px 0 10px;font-size:96px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.sndv .now p{margin:0;font-size:28px;color:rgba(235,240,245,.75)}
+.sndv .now .sur{display:flex;gap:14px;align-items:center;margin-top:40px;font-size:22px;color:var(--mute)}
+.sndv .now .bar{margin-top:28px;width:620px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.sndv .now .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+
+/* now playing on the home screen */
+#npCard{position:absolute;right:120px;top:220px;width:520px;display:flex;align-items:center;gap:20px;padding:18px 22px;border-radius:26px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);opacity:0;transform:translateY(-8px);transition:opacity .5s,transform .6s var(--spring);pointer-events:none}
+#npCard.on{opacity:1;transform:none}
+#npCard .art{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,#34e383,#0c8a50)}
+#npCard .art svg{width:34px;height:34px}
+#npCard small{display:block;font-size:16px;font-weight:700;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+#npCard b{display:block;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+#npCard span{display:block;font-size:19px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+#home.folderish #npCard,body.ov #npCard{opacity:0}
+</style>`);
+
+document.getElementById('stage').insertAdjacentHTML('beforeend', `
+<section class="v newsv" id="newsv"><div class="nbg" id="nBg"></div>
+<div class="nhead"><h2>News</h2><span id="nTime">Loading the headlines</span></div>
+<div class="feat" id="nFeat"></div>
+<div class="nlist"><div class="nl" id="nList"></div></div>
+<div class="mk" id="nMk"></div></section>
+<section class="v photov" id="photov">
+<div class="phead"><h2>Photos</h2><span id="pCount"></span></div>
+<div class="pgrid" id="pGrid"></div><div class="pempty" id="pEmpty" style="display:none"><b>Nothing shared yet</b>On your phone, open a photo or video, press Share, then choose Overhead. It shows up here and on the wall straight away.</div>
+<div class="big" id="pBig"><div class="cap" id="pCap"></div></div></section>
+<section class="v sndv" id="sndv">
+<div class="shead"><h2>Listen</h2></div>
+<div class="slist2" id="sList"></div>
+<div class="now" id="sNow"></div></section>
+<div id="opt"><div class="osh"><div class="ohd"><div class="oicn" id="optIc"></div><div><b id="optName"></b><span id="optSub"></span></div></div><div id="optList"></div></div></div>`);
+$('#home').insertAdjacentHTML('beforeend', '<div id="npCard"><div class="art" id="npArt"></div><div style="min-width:0"><small id="npApp"></small><b id="npTitle"></b><span id="npArtist"></span></div></div>');
+
+const XI = {
+  play: 'M8 5v14l11-7z', pause: 'M7 5h3v14H7z M14 5h3v14h-3z', x: 'M6 6l12 12 M18 6L6 18', restart: 'M4 4v6h6 M5 15a8 8 0 1 0 2-8.5L4 10',
+  pin: 'M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z', unpin: 'M4 4l16 16 M12 3l2.5 5.5L20 9l-4 4 M7 13l-3-4 5.5-.5', trash: 'M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13',
+  news: 'M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M8 9h5 M8 13h5 M8 16h3', wave: 'M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0 M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0',
+  rain: 'M7 14a4 4 0 1 1 1-7.9A5 5 0 0 1 18 8a3.5 3.5 0 0 1 0 7 M8 18l-1 2 M12 18l-1 2 M16 18l-1 2', wind: 'M3 8h11a3 3 0 1 0-3-3 M3 12h15a3 3 0 1 1-3 3 M3 16h7',
+  fire: 'M12 21c-4 0-6-2.5-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4 2.5 7 0 3.5-2 6-6 6z', noise: 'M3 12h2l2-6 3 12 3-9 2 6 2-3h4',
+  book: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M8 7h7', speak: 'M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'
+};
+Object.assign(ICON, {news: XI.news, wave: XI.wave, play: XI.play});
+NICON.phone = XI.phone;
+
+/* ---------- running apps and options (hold OK, or the ⋯ button on the phone) ---------- */
+st.running = []; st.saved = new Set();
+function isRunning(id) { return (st.running || []).some(r => r.id === id); }
+function refreshRunning(list) {
+  st.running = Array.isArray(list) ? list : [];
+  if (st.view === 'home' || OVER.includes(st.view)) { const keep = st.i[0]; buildRow(); st.i[0] = Math.min(keep, ROW.length - 1); renderHome(); }
+  if (st.view === 'folder' && st.folder && st.folder.id === 'f-recent') { const f = ROW.find(x => x.id === 'f-recent'); if (f) { const i = st.fi; openFolder(f); st.fi = Math.min(i, st.fitems.length - 1); renderFolder(); } }
+}
+function markTiles() {
+  tws.forEach((t, i) => { const it = ROW[i]; const on = it && (it.apps ? it.id === 'f-recent' && st.running.length > 0 : isRunning(it.id)); let d = t.querySelector('.rdot'); if (on && !d) t.insertAdjacentHTML('afterbegin', '<i class="rdot"></i>'); else if (!on && d) d.remove(); });
+}
+const MODE_OF = a => MODES[a.id] || (a.url ? 'web' : 'here');
+function optionsFor(a, from) {
+  const run = isRunning(a.id), canPlace = !!a.url && MODE_OF(a) !== 'spotify', items = [];
+  items.push({t: run ? 'Go back to it' : 'Open', i: XI.play, fn: () => openFresh(a, {})});
+  if (canPlace && (run || st.saved.has(a.id))) items.push({t: 'Start from the beginning', i: XI.restart, fn: () => { if (OH) OH.closeApp(a.id, true); st.saved.delete(a.id); setTimeout(() => openFresh(a, {}), 150); }});
+  if (run) items.push({t: 'Close ' + a.name, i: XI.x, red: true, fn: () => { OH.closeApp(a.id, false); toast(a.name + ' closed'); }});
+  if (S.pins.includes(a.id)) items.push({t: 'Remove from home row', i: XI.unpin, fn: () => { S.pins = S.pins.filter(x => x !== a.id); save(); buildRow(); renderHome(); toast(a.name + ' removed from the home row'); }});
+  else items.push({t: 'Add to home row', i: XI.pin, fn: () => { S.pins = [...S.pins, a.id]; save(); buildRow(); renderHome(); toast(a.name + ' added to the home row'); }});
+  if (from && from.recent) items.push({t: 'Remove from Continue', i: XI.trash, fn: () => { S.recent = S.recent.filter(r => !(r.id === a.id && (r.q || '') === (from.q || ''))); S.recentSample = false; save(); buildRow(); renderHome(); if (st.view === 'folder') { const f = ROW.find(x => x.id === 'f-recent'); if (f) openFolder(f); else goHome(); } }});
+  return items;
+}
+function openOptions(a, from) {
+  if (!a) return;
+  const sub = isRunning(a.id) ? 'Open now' : st.saved.has(a.id) ? 'Reopens where you left off' : a.kind;
+  st.opt = {a, items: optionsFor(a, from), i: 0};
+  $('#optIc').style.background = a.grad; $('#optIc').innerHTML = svg(ICON[a.icon], 1.6);
+  $('#optName').textContent = a.name; $('#optSub').textContent = sub;
+  $('#optList').innerHTML = st.opt.items.map((x, i) => `<button class="oit${x.red ? ' red' : ''}" data-o="${i}" tabindex="-1">${svg(x.i, 1.8)}${esc(x.t)}</button>`).join('');
+  optFocus(); $('#opt').classList.add('on'); sfx('open'); remoteUI();
+  if (OH) OH.savedPlaces().then(l => { st.saved = new Set(l); }).catch(() => {});
+}
+function optFocus() { document.querySelectorAll('#opt .oit').forEach((b, i) => b.classList.toggle('f', st.opt && i === st.opt.i)); }
+function closeOptions() { st.opt = null; $('#opt').classList.remove('on'); remoteUI(); }
+function optKey(a) {
+  const o = st.opt, n = o.items.length;
+  if (a === 'up' || a === 'down') { const j = Math.max(0, Math.min(n - 1, o.i + (a === 'up' ? -1 : 1))); if (j !== o.i) { o.i = j; sfx('move'); optFocus(); } else sfx('edge'); return; }
+  if (a === 'ok') { const it = o.items[o.i]; closeOptions(); sfx('open'); it.fn(); return; }
+  if (a === 'back' || a === 'hold' || a === 'home') { closeOptions(); sfx('back'); }
+}
+function holdKey() {
+  if (st.view === 'home' && st.row === 0) { const it = ROW[st.i[0]]; if (it && !it.apps) return openOptions(it); }
+  if (st.view === 'folder') { const x = st.fitems[st.fi]; if (x) return openOptions(x.a, st.folder.id === 'f-recent' ? {recent: true, q: x.q} : null); }
+  if (st.view === 'search') return;
+  sfx('edge');
+}
+$('#opt').addEventListener('click', e => { const b = e.target.closest('.oit'); if (b && st.opt) { st.opt.i = +b.dataset.o; optKey('ok'); } else if (e.target.id === 'opt') closeOptions(); });
+
+/* ---------- views opened like apps ---------- */
+window.VOPEN = {newsv: () => newsOpen(), photov: () => photoOpen(), sndv: () => sndOpen()};
+window.VKEY = {newsv: a => newsKey(a), photov: a => photoKey(a), sndv: a => sndKey(a)};
+
+/* ---------- news and markets ---------- */
+const NW = {data: null, i: 0};
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return !t ? '' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const money = (q, v) => (q.money || '') + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? v.toFixed(2) : v.toFixed(3));
+function spark(arr, up) {
+  if (!arr || arr.length < 2) return '';
+  const lo = Math.min(...arr), hi = Math.max(...arr), r = hi - lo || 1;
+  const pts = arr.map((v, i) => `${(i / (arr.length - 1) * 196).toFixed(1)},${(32 - (v - lo) / r * 30).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 196 34"><polyline points="${pts}" fill="none" stroke="${up ? '#4ade80' : '#f87171'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+function newsLoad(force) {
+  if (!OH) { NW.data = {stories: [{src: 'Preview', title: 'Headlines load on the laptop', desc: 'The desktop app fetches the BBC, Al Jazeera, the Guardian and NPR every 15 minutes.', t: Date.now()}], markets: []}; return Promise.resolve(NW.data); }
+  return OH.news(force).then(d => { NW.data = d; return d; }).catch(() => NW.data);
+}
+function newsOpen() { NW.i = 0; renderNews(); newsLoad(false).then(() => { if (st.view === 'newsv') renderNews(); }); }
+function renderNews() {
+  const d = NW.data, list = d ? d.stories : [];
+  $('#nTime').textContent = !d ? 'Loading the headlines' : list.length ? 'Updated ' + ago(d.at) + ' · BBC, Al Jazeera, the Guardian, NPR' : 'No connection to the news right now';
+  const rows = [{listen: true, title: 'Listen to the briefing', src: 'Read aloud'}, ...list];
+  NW.i = Math.min(NW.i, rows.length - 1);
+  $('#nList').innerHTML = rows.map((x, i) => `<div class="ni${i === NW.i ? ' f' : ''}${x.listen ? ' listen' : ''}"><div><small>${esc(x.src)}${x.t ? ' · ' + ago(x.t) : ''}</small><b>${esc(x.title)}</b></div></div>`).join('');
+  const first = $('#nList').children[NW.i]; $('#nList').style.transform = `translate3d(0,${-Math.max(0, (first ? first.offsetTop : 0) - 160)}px,0)`;
+  const s = rows[NW.i] || {};
+  if (s.listen) { $('#nFeat').innerHTML = `<div class="src">Briefing</div><h1>Your morning, read aloud</h1><p>The time, the weather, prayer times, what is on your calendar, the top headlines and the markets. Press OK to listen.</p>`; $('#nBg').style.backgroundImage = ''; }
+  else { $('#nFeat').innerHTML = `${s.img ? `<div class="img" style="background-image:url('${esc(s.img)}')"></div>` : ''}<div class="src">${esc(s.src || '')}</div><h1>${esc(s.title || '')}</h1><p>${esc(s.desc || '')}</p>`; $('#nBg').style.backgroundImage = s.img ? `url('${s.img.replace(/'/g, '%27')}')` : ''; }
+  $('#nMk').innerHTML = (d && d.markets || []).map(q => `<div class="mq"><small>${esc(q.name)}</small><b>${money(q, q.price)}</b><i class="${q.change >= 0 ? 'up' : 'dn'}">${q.change >= 0 ? '+' : ''}${q.change.toFixed(2)}%</i>${spark(q.spark, q.change >= 0)}</div>`).join('');
+}
+function newsKey(a) {
+  const n = ((NW.data && NW.data.stories.length) || 0) + 1;
+  if (a === 'up' || a === 'down') { const j = Math.max(0, Math.min(n - 1, NW.i + (a === 'up' ? -1 : 1))); if (j !== NW.i) { NW.i = j; sfx('move'); renderNews(); } else sfx('edge'); return; }
+  if (a === 'ok') { if (NW.i === 0) return speakBriefing(); const s = NW.data.stories[NW.i - 1]; if (s && s.link) openApp(APP.wb, null, {url: s.link}); return; }
+  if (a === 'back') { stopSpeaking(); return goHome(); }
+  if (a === 'music') return speakBriefing();
+}
+
+/* ---------- spoken briefing ---------- */
+function voice() {
+  const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang));
+  return v.find(x => /natural/i.test(x.name) && /aria|jenny|guy|sonia|ryan/i.test(x.name)) || v.find(x => /natural/i.test(x.name)) || v.find(x => /zira|aria|jenny|google uk english female|samantha/i.test(x.name)) || v[0] || null;
+}
+function stopSpeaking() { try { speechSynthesis.cancel(); } catch (e) {} }
+async function briefingText() {
+  const now = new Date(), parts = [];
+  const h = now.getHours();
+  parts.push(`${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}${S.name ? ', ' + S.name : ''}. It's ${fmt(now)} on ${now.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}.`);
+  if (st.wx) parts.push(`In ${S.city} it's ${Math.round(st.wx.t)} degrees${typeof wxLine === 'function' && wxLine() ? ', ' + wxLine().replace(/°/g, ' degrees').toLowerCase() : ''}.`);
+  if (S.prayer) { const n = nextPrayer(); parts.push(`${n.name} is at ${fmt(n.t)}.`); }
+  if (typeof ramadanLine === 'function' && ramadanLine()) parts.push(ramadanLine() + '.');
+  const today = (CAL.events || []).filter(e => e.end > Date.now() && new Date(e.start).toDateString() === now.toDateString()).slice(0, 4);
+  if (today.length) parts.push(`On your calendar today: ${today.map(e => `${e.title} at ${fmt(new Date(e.start))}`).join(', ')}.`);
+  const d = await newsLoad(false);
+  if (d && d.stories.length) parts.push('The headlines. ' + d.stories.slice(0, 4).map(s => s.title.replace(/[.?!]$/, '')).join('. ') + '.');
+  if (d && d.markets.length) {
+    const pick = ['S&P 500', 'Bitcoin', 'Gold', 'Dollar in pounds'].map(n => d.markets.find(m => m.name === n)).filter(Boolean);
+    parts.push('In the markets, ' + pick.map(m => m.name === 'Dollar in pounds' ? `a dollar buys ${m.price.toFixed(2)} pounds` : `the ${m.name.replace('S&P 500', 'S and P 500')} is ${m.change >= 0 ? 'up' : 'down'} ${Math.abs(m.change).toFixed(1)} percent`).join(', ') + '.');
+  }
+  parts.push('Have a good day.');
+  return parts;
+}
+async function speakBriefing() {
+  if (!('speechSynthesis' in window)) return toast('This laptop can’t read aloud');
+  stopSpeaking(); if (st.music) { stopMusic(true); st.resume = true; }
+  toast('Reading your briefing');
+  const parts = await briefingText(), v = voice();
+  parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); if (v) u.voice = v; u.rate = 1; u.pitch = 1; u.volume = Math.max(.3, S.vol / 100); if (i === parts.length - 1) u.onend = () => { if (st.resume) { st.resume = false; startMusic(); } }; speechSynthesis.speak(u); });
+}
+
+/* ---------- photos and videos from the phone ---------- */
+const PH = {list: [], i: 0, big: false, show: false, t: null, cur: 0};
+function photoLoad() { return OH ? OH.photos().then(l => { PH.list = l || []; }) : Promise.resolve(); }
+function photoOpen() { PH.i = 0; PH.big = false; photoLoad().then(renderPhotos); renderPhotos(); }
+function renderPhotos() {
+  $('#pEmpty').style.display = PH.list.length ? 'none' : 'block';
+  $('#pCount').textContent = PH.list.length ? `${PH.list.length} shared from your phone · OK to view · Y for a slideshow` : '';
+  $('#pGrid').innerHTML = PH.list.map((p, i) => `<div class="pc${p.video ? ' vid' : ''}${i === PH.i && !PH.big ? ' f' : ''}" style="${p.video ? '' : `background-image:url('${p.url}')`}"></div>`).join('');
+  const row = Math.floor(PH.i / 5); $('#pGrid').style.transform = `translate3d(0,${-Math.max(0, row - 1) * 230}px,0)`;
+}
+function bigShow(i) {
+  const p = PH.list[i]; if (!p) return;
+  PH.i = i; PH.big = true; const b = $('#pBig'); b.classList.add('on'); b.classList.toggle('kb', PH.show);
+  const old = [...b.querySelectorAll('img,video')];
+  const el = document.createElement(p.video ? 'video' : 'img'); el.src = p.url; el.className = 'cur'; el.style.opacity = 0;
+  if (p.video) { el.autoplay = true; el.controls = false; el.onended = () => { if (PH.show) bigNext(1); }; }
+  b.insertBefore(el, b.firstChild); requestAnimationFrame(() => { el.style.opacity = 1; old.forEach(o => { o.style.opacity = 0; o.classList.remove('cur'); setTimeout(() => { if (o.pause) o.pause(); o.remove(); }, 1300); }); });
+  $('#pCap').textContent = `${i + 1} of ${PH.list.length}${PH.show ? ' · slideshow' : ''}`;
+  b.classList.add('ui'); clearTimeout(bigShow.u); bigShow.u = setTimeout(() => b.classList.remove('ui'), 2500);
+  clearTimeout(PH.t); if (PH.show && !p.video) PH.t = setTimeout(() => bigNext(1), 7000);
+}
+function bigNext(d) { if (!PH.list.length) return; bigShow((PH.i + d + PH.list.length) % PH.list.length); }
+function bigClose() { clearTimeout(PH.t); PH.big = false; PH.show = false; const b = $('#pBig'); b.classList.remove('on'); b.querySelectorAll('video').forEach(v => v.pause()); renderPhotos(); }
+function slideshow() { if (!PH.list.length) return toast('Share a few photos from your phone first'); PH.show = true; bigShow(PH.big ? PH.i : 0); toast('Slideshow'); }
+function photoKey(a) {
+  if (PH.big) {
+    if (a === 'left' || a === 'right') { sfx('move'); return bigNext(a === 'left' ? -1 : 1); }
+    if (a === 'ok') { const v = $('#pBig video.cur'); if (v) return v.paused ? v.play() : v.pause(); PH.show = !PH.show; toast(PH.show ? 'Slideshow' : 'Slideshow paused'); return bigShow(PH.i); }
+    if (a === 'music') return slideshow();
+    if (a === 'back') { sfx('back'); return bigClose(); }
+    return;
+  }
+  const n = PH.list.length;
+  const mv = {left: -1, right: 1, up: -5, down: 5}[a];
+  if (mv && n) { const j = PH.i + mv; if (j >= 0 && j < n) { PH.i = j; sfx('move'); renderPhotos(); } else sfx('edge'); return; }
+  if (a === 'ok' && n) { sfx('open'); return bigShow(PH.i); }
+  if (a === 'music') return slideshow();
+  if (a === 'back') return goHome();
+}
+function photoArrived(d) {
+  PH.list.unshift({url: d.url, video: d.video, name: ''});
+  if (!d.show) { toast('Photo saved to Photos'); return; }
+  if (['sleep', 'wake'].includes(st.view)) return toast('A photo arrived. Open Photos to see it.');
+  if (st.view !== 'photov') { leaveOverlays(); if (st.view === 'launch') closeLaunch(); show('photov'); setAmbient(APP.ph.pal); }
+  PH.show = false; renderPhotos(); bigShow(0);
+}
+
+/* ---------- Quran and sleep sounds ---------- */
+const SURAH = 'Al-Fatihah,Al-Baqarah,Ali Imran,An-Nisa,Al-Maidah,Al-Anam,Al-Araf,Al-Anfal,At-Tawbah,Yunus,Hud,Yusuf,Ar-Rad,Ibrahim,Al-Hijr,An-Nahl,Al-Isra,Al-Kahf,Maryam,Ta-Ha,Al-Anbiya,Al-Hajj,Al-Muminun,An-Nur,Al-Furqan,Ash-Shuara,An-Naml,Al-Qasas,Al-Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba,Fatir,Ya-Sin,As-Saffat,Sad,Az-Zumar,Ghafir,Fussilat,Ash-Shura,Az-Zukhruf,Ad-Dukhan,Al-Jathiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Adh-Dhariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqiah,Al-Hadid,Al-Mujadilah,Al-Hashr,Al-Mumtahanah,As-Saff,Al-Jumuah,Al-Munafiqun,At-Taghabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Maarij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddaththir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba,An-Naziat,Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Inshiqaq,Al-Buruj,At-Tariq,Al-Ala,Al-Ghashiyah,Al-Fajr,Al-Balad,Ash-Shams,Al-Layl,Ad-Duha,Ash-Sharh,At-Tin,Al-Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-Adiyat,Al-Qariah,At-Takathur,Al-Asr,Al-Humazah,Al-Fil,Quraysh,Al-Maun,Al-Kawthar,Al-Kafirun,An-Nasr,Al-Masad,Al-Ikhlas,Al-Falaq,An-Nas'.split(',');
+const RECITERS = [
+  {id: 'afs', name: 'Mishary Alafasy', base: 'https://server8.mp3quran.net/afs/'},
+  {id: 'sds', name: 'Abdul Rahman Al-Sudais', base: 'https://server11.mp3quran.net/sds/'},
+  {id: 'maher', name: 'Maher Al-Muaiqly', base: 'https://server12.mp3quran.net/maher/'},
+  {id: 'minsh', name: 'Mohamed Siddiq Al-Minshawi', base: 'https://server10.mp3quran.net/minsh/'},
+  {id: 'basit', name: 'Abdul Basit Abdul Samad', base: 'https://server7.mp3quran.net/basit/'}
+];
+const SOUNDS = [
+  {id: 'rain', name: 'Rain', i: XI.rain}, {id: 'waves', name: 'Waves on a beach', i: XI.wave}, {id: 'wind', name: 'Wind', i: XI.wind},
+  {id: 'fire', name: 'Fireplace', i: XI.fire}, {id: 'brown', name: 'Deep noise', i: XI.noise}
+];
+const SN = {i: 0, surah: +(localStorage.getItem('oh-surah') || 1), playing: null, audio: null, amb: null};
+const sndItems = () => [...RECITERS.map(r => ({kind: 'q', r})), ...SOUNDS.map(s => ({kind: 's', s})), {kind: 'stop'}];
+function sndOpen() { renderSnd(); }
+function renderSnd() {
+  const items = sndItems(); SN.i = Math.min(SN.i, items.length - 1);
+  let h = '<div class="sg">Quran</div>';
+  items.forEach((x, i) => {
+    if (x.kind === 's' && items[i - 1].kind === 'q') h += '<div class="sg">Sleep sounds</div>';
+    const on = SN.playing && ((x.kind === 'q' && SN.playing.r === x.r) || (x.kind === 's' && SN.playing.s === x.s));
+    const label = x.kind === 'q' ? x.r.name : x.kind === 's' ? x.s.name : 'Stop';
+    const ic = x.kind === 'q' ? XI.book : x.kind === 's' ? x.s.i : XI.pause;
+    h += `<div class="so${i === SN.i ? ' f' : ''}${on ? ' on' : ''}">${svg(ic, 1.7, i === SN.i ? '#0b0b10' : '#fff')}${esc(label)}<span class="eqs"><i></i><i></i><i></i></span></div>`;
+  });
+  $('#sList').innerHTML = h;
+  const x = items[SN.i], p = SN.playing;
+  if (x.kind === 'q') $('#sNow').innerHTML = `<small>${p && p.r === x.r ? (SN.audio && !SN.audio.paused ? 'Playing' : 'Paused') : 'Quran'}</small><h1>${esc(SURAH[SN.surah - 1])}</h1><p>Surah ${SN.surah} · ${esc(x.r.name)}</p><div class="sur">${svg('M15 6l-6 6 6 6', 2)} Left and right change the surah. It carries on to the next one by itself.</div><div class="bar"><i id="sBar"></i></div>`;
+  else if (x.kind === 's') $('#sNow').innerHTML = `<small>${p && p.s === x.s ? 'Playing' : 'Sleep sound'}</small><h1>${esc(x.s.name)}</h1><p>Made live on this laptop, so it never loops. Choose Sleep from the home screen to fade it out on a timer.</p>`;
+  else $('#sNow').innerHTML = `<small>${p ? 'Playing' : 'Nothing playing'}</small><h1>${p ? esc(p.r ? SURAH[SN.surah - 1] : p.s.name) : 'Quiet'}</h1><p>${p ? 'Press OK to stop.' : 'Pick a recitation or a sound.'}</p>`;
+}
+function stopSnd() {
+  if (SN.audio) { SN.audio.pause(); SN.audio = null; }
+  if (SN.amb) { const {g, nodes} = SN.amb; try { g.gain.setTargetAtTime(.0001, AC.currentTime, .4); } catch (e) {} setTimeout(() => nodes.forEach(n => { try { n.stop ? n.stop() : n.disconnect(); } catch (e) {} }), 1500); SN.amb = null; }
+  SN.playing = null; npLocal(); renderSnd();
+}
+function playSurah(r) {
+  stopSnd(); stopRain(); if (st.music) stopMusic(true);
+  const a = new Audio(r.base + String(SN.surah).padStart(3, '0') + '.mp3'); a.volume = Math.max(.15, S.vol / 100);
+  a.onended = () => { if (SN.audio !== a) return; SN.surah = SN.surah % 114 + 1; localStorage.setItem('oh-surah', SN.surah); playSurah(r); };
+  a.onerror = () => { if (SN.audio === a) { toast('Could not reach the recitation. Check the internet.'); stopSnd(); } };
+  a.ontimeupdate = () => { const b = document.getElementById('sBar'); if (b && a.duration) b.style.width = (a.currentTime / a.duration * 100) + '%'; };
+  a.onplay = a.onpause = () => { npLocal(); if (st.view === 'sndv') renderSnd(); };
+  a.play().catch(() => {});
+  SN.audio = a; SN.playing = {r}; npLocal(); renderSnd();
+}
+function noiseBuf(kind) {
+  const sr = AC.sampleRate, len = sr * 6, buf = AC.createBuffer(2, len, sr);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); let b = 0, p0 = 0, p1 = 0, p2 = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1;
+      if (kind === 'pink') { p0 = .99765 * p0 + w * .099046; p1 = .963 * p1 + w * .2965164; p2 = .57 * p2 + w * 1.0526913; d[i] = (p0 + p1 + p2 + w * .1848) * .16; }
+      else { b = (b + .02 * w) / 1.02; d[i] = b * 3.4; } } }
+  return buf;
+}
+function playAmb(s) {
+  stopSnd(); stopRain(); if (st.music) stopMusic(true);
+  ensureAudio(); if (!AC) return;
+  const g = AC.createGain(), nodes = [], lvl = Math.max(.0002, S.vol / 100 * .9);
+  g.gain.setValueAtTime(.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(lvl, AC.currentTime + 2.5); g.connect(out);
+  const src = AC.createBufferSource(); src.buffer = noiseBuf(s.id === 'wind' || s.id === 'rain' ? 'pink' : 'brown'); src.loop = true; nodes.push(src);
+  const f = AC.createBiquadFilter(); nodes.push(f);
+  if (s.id === 'rain') { f.type = 'highpass'; f.frequency.value = 400; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; src.connect(f); f.connect(lp); lp.connect(g); nodes.push(lp); }
+  else if (s.id === 'waves') { f.type = 'lowpass'; f.frequency.value = 900; const sw = AC.createGain(); sw.gain.value = .55; const lfo = AC.createOscillator(); lfo.frequency.value = .085; const lg = AC.createGain(); lg.gain.value = .45; lfo.connect(lg); lg.connect(sw.gain); src.connect(f); f.connect(sw); sw.connect(g); lfo.start(); nodes.push(sw, lfo, lg); }
+  else if (s.id === 'wind') { f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.value = 500; const lfo = AC.createOscillator(); lfo.frequency.value = .06; const lg = AC.createGain(); lg.gain.value = 320; lfo.connect(lg); lg.connect(f.frequency); src.connect(f); f.connect(g); lfo.start(); nodes.push(lfo, lg); }
+  else if (s.id === 'fire') { f.type = 'lowpass'; f.frequency.value = 520; src.connect(f); f.connect(g);
+    const crack = AC.createBufferSource(), cb = AC.createBuffer(1, AC.sampleRate * 5, AC.sampleRate), cd = cb.getChannelData(0);
+    for (let i = 0; i < cd.length; i++) if (Math.random() < .00035) { const L = 60 + Math.random() * 400, A = .3 + Math.random() * .7; for (let k = 0; k < L && i + k < cd.length; k++) cd[i + k] += (Math.random() * 2 - 1) * A * Math.exp(-k / (L / 4)); }
+    crack.buffer = cb; crack.loop = true; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200; crack.connect(hp); hp.connect(g); crack.start(); nodes.push(crack, hp); }
+  else { f.type = 'lowpass'; f.frequency.value = 700; src.connect(f); f.connect(g); }
+  src.start(); nodes.push(g);
+  SN.amb = {g, nodes}; SN.playing = {s}; npLocal(); renderSnd();
+}
+function sndKey(a) {
+  const items = sndItems(), x = items[SN.i];
+  if (a === 'up' || a === 'down') { const j = Math.max(0, Math.min(items.length - 1, SN.i + (a === 'up' ? -1 : 1))); if (j !== SN.i) { SN.i = j; sfx('move'); renderSnd(); } else sfx('edge'); return; }
+  if ((a === 'left' || a === 'right') && x.kind === 'q') { SN.surah = (SN.surah - 1 + (a === 'left' ? -1 : 1) + 114) % 114 + 1; localStorage.setItem('oh-surah', SN.surah); sfx('move'); if (SN.playing && SN.playing.r === x.r) { clearTimeout(sndKey.t); sndKey.t = setTimeout(() => playSurah(x.r), 600); } return renderSnd(); }
+  if (a === 'ok') {
+    if (x.kind === 'stop') return stopSnd();
+    if (x.kind === 'q') { if (SN.playing && SN.playing.r === x.r && SN.audio) { SN.audio.paused ? SN.audio.play() : SN.audio.pause(); return; } return playSurah(x.r); }
+    if (SN.playing && SN.playing.s === x.s) return stopSnd();
+    return playAmb(x.s);
+  }
+  if (a === 'back') return goHome();
+}
+function sndBusy() { return !!(SN.audio && !SN.audio.paused) || !!SN.amb; }
+
+/* ---------- now playing ---------- */
+let NP = null;
+function npLocal() { renderNP(); }
+function npApp(np) { const a = (np.app || '').toLowerCase(); return /spotify/.test(a) ? 'Spotify' : /msedge|edge/.test(a) ? 'Edge' : /chrome/.test(a) ? 'Chrome' : /overhead|electron/.test(a) ? 'Overhead' : /vlc/.test(a) ? 'VLC' : np.app ? np.app.split(/[!.]/)[0] : 'Playing'; }
+function renderNP() {
+  const c = $('#npCard'); if (!c) return;
+  let show = false, app = '', title = '', artist = '', grad = 'linear-gradient(150deg,#34e383,#0c8a50)', icon = ICON.sp;
+  if (SN.playing) { show = true; app = SN.playing.r ? 'Quran' : 'Sleep sound'; title = SN.playing.r ? SURAH[SN.surah - 1] : SN.playing.s.name; artist = SN.playing.r ? SN.playing.r.name : 'Made on this laptop'; grad = 'linear-gradient(150deg,#5eead4,#0f766e)'; icon = SN.playing.r ? XI.book : SN.playing.s.i; }
+  else if (NP && NP.title && NP.status === 'Playing') { show = true; app = npApp(NP); title = NP.title; artist = NP.artist || NP.album || ''; if (app !== 'Spotify') { grad = 'linear-gradient(150deg,#a78bfa,#6d28d9)'; icon = XI.play; } }
+  c.classList.toggle('on', show && st.view === 'home');
+  if (!show) return;
+  $('#npArt').style.background = grad; $('#npArt').innerHTML = svg(icon, 1.6);
+  $('#npApp').textContent = 'Now playing · ' + app; $('#npTitle').textContent = title; $('#npArtist').textContent = artist;
+}
+
+/* ---------- Ramadan ---------- */
+function hijri(d = new Date()) {
+  try { const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day: 'numeric', month: 'numeric', year: 'numeric'}).formatToParts(d); const g = t => parseInt((p.find(x => x.type === t) || {}).value, 10); return {d: g('day'), m: g('month'), y: g('year')}; } catch (e) { return null; }
+}
+function isRamadan() { return S.ramadan === 'Always' || (S.ramadan === 'During Ramadan' && (hijri() || {}).m === 9); }
+function ramadanLine() {
+  if (!isRamadan()) return '';
+  const now = new Date(), t = prayerTimes(now), fajr = t[0], maghrib = t[4];
+  const left = d => { const m = Math.max(0, Math.round((d - now) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
+  if (now < fajr) return `Suhoor ends at ${fmt(fajr)}, in ${left(fajr)}`;
+  if (now < maghrib) return `Iftar at ${fmt(maghrib)}, in ${left(maghrib)}`;
+  const tf = prayerTimes(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))[0];
+  return `Suhoor ends at ${fmt(tf)}`;
+}
+function ramadanTick() {
+  if (!isRamadan()) return;
+  const c = $('#prChip'), txt = $('#prText'); if (!c || !txt) return;
+  const now = new Date(), t = prayerTimes(now), fajr = t[0], maghrib = t[4];
+  c.style.display = 'flex';
+  const m = Math.round((maghrib - now) / 60000);
+  txt.textContent = now < fajr ? `Suhoor ends ${fmt(fajr)}` : now < maghrib ? (m <= 90 ? `Iftar in ${m} min` : `Iftar ${fmt(maghrib)}`) : `Suhoor ends ${fmt(prayerTimes(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))[0])}`;
+  const key = now.toDateString();
+  if (S.suhoorAlarm !== 'Off') { const at = new Date(fajr - (+S.suhoorAlarm) * 60000); if (now >= at && now - at < 60000 && st.suhoorKey !== key) { st.suhoorKey = key; suhoorAlarm(fajr); } }
+}
+function suhoorAlarm(fajr) {
+  const tmp = {on: false, h: 0, m: 0, days: 'Once', label: 'Suhoor'};
+  S.alarms.push(tmp); fireAlarm(S.alarms.length - 1); S.alarms.pop(); save();
+  $('#wkWx').textContent = `Time for suhoor. Fajr is at ${fmt(fajr)}.`;
+}
+
+/* ---------- phone notifications ---------- */
+const NAPPS = {
+  'com.whatsapp': ['WhatsApp', 'chat', 'linear-gradient(150deg,#4ade80,#16a34a)', 'notWA'], 'com.whatsapp.w4b': ['WhatsApp Business', 'chat', 'linear-gradient(150deg,#4ade80,#15803d)', 'notWA'],
+  'com.instagram.android': ['Instagram', 'cam', 'linear-gradient(150deg,#f472b6,#a855f7)', 'notIG'], 'com.facebook.orca': ['Messenger', 'chat', 'linear-gradient(150deg,#60a5fa,#a855f7)', 'notOther'],
+  'org.telegram.messenger': ['Telegram', 'chat', 'linear-gradient(150deg,#7dd3fc,#0284c7)', 'notOther'], 'com.snapchat.android': ['Snapchat', 'chat', 'linear-gradient(150deg,#fde047,#ca8a04)', 'notOther'],
+  calls: ['Phone', 'phone', 'linear-gradient(150deg,#4ade80,#15803d)', 'notCall']
+};
+function phoneNotify(d) {
+  const m = NAPPS[d.pkg] || (/dialer|telecom|incallui/i.test(d.pkg) ? NAPPS.calls : [d.app || 'Phone', 'bell', 'linear-gradient(150deg,#8b7cf6,#5b4bd6)', 'notOther']);
+  notify({k: m[3], icon: m[1], color: m[2], app: d.app || m[0], title: d.title || m[0], body: d.text || ''});
+}
+
+/* ---------- updates ---------- */
+function updLine() {
+  const u = CFG && CFG.update; if (!u) return 'Checking';
+  const v = CFG.version ? 'Version ' + CFG.version + '. ' : '';
+  return v + ({dev: 'Updates are off while testing', checking: 'Checking for a new version', current: 'Up to date', downloading: 'Downloading version ' + (u.next || ''), ready: `Version ${u.next || ''} is ready. It installs the next time the wall sits idle, or now.`, error: 'Could not check. ' + (u.error || '')}[u.status] || 'Up to date');
+}
+window.__ohCanRestart = () => ['home', 'saver'].includes(st.view) && !st.appOpen && !st.music && !st.bgSleep && !sndBusy() && !(typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) && !(nextAlarmSoon());
+function nextAlarmSoon() { try { const n = typeof nextAlarm === 'function' ? nextAlarm() : null, t = n && (n.t || n.at || n); return t instanceof Date && t - Date.now() < 20 * 60000; } catch (e) { return false; } }
+
+/* ---------- settings additions ---------- */
+Object.assign(DEF, {notOther: true, notCall: true, ramadan: 'During Ramadan', suhoorAlarm: 'Off', briefing: false});
+for (const k of ['notOther', 'notCall', 'ramadan', 'suhoorAlarm', 'briefing']) if (S[k] === undefined) S[k] = DEF[k];
+function featureSettings() {
+  const al = SECS.find(s => s.id === 'alerts');
+  if (al) {
+    const at = al.items.findIndex(i => i.k === 'notCal');
+    al.items.splice(Math.max(1, at), 0,
+      {k: 'notWA', t: 'WhatsApp from your phone', d: 'Needs the Overhead phone app with notification access', type: 'bool'},
+      {k: 'notIG', t: 'Instagram from your phone', type: 'bool'},
+      {k: 'notCall', t: 'Calls to your phone', type: 'bool'},
+      {k: 'notOther', t: 'Telegram, Messenger and others', type: 'bool'});
+  }
+  const pr = SECS.find(s => s.id === 'prayer');
+  if (pr) pr.items.splice(pr.items.length - 2, 0,
+    {k: 'ramadan', t: 'Ramadan countdowns', d: 'Suhoor and iftar times at the top of the screen', type: 'enum', o: ['During Ramadan', 'Always', 'Off']},
+    {k: 'suhoorAlarm', t: 'Suhoor alarm', d: 'Before Fajr, only in Ramadan', type: 'enum', o: ['Off', 30, 45, 60, 90], f: v => v === 'Off' ? 'Off' : v + ' min before Fajr'},
+    {k: 'ramInfo', t: 'Today', type: 'info'});
+  const sl = SECS.find(s => s.id === 'alarm') || SECS.find(s => s.id === 'sleep');
+  if (sl) sl.items.push({k: 'briefing', t: 'Morning briefing after the alarm', d: 'Reads the weather, your day and the headlines', type: 'bool'}, {k: 'testBrief', t: 'Hear the briefing now', type: 'act'});
+  const lp = SECS.find(s => s.id === 'laptop');
+  if (lp) { const q = lp.items.findIndex(i => i.k === 'quit'); lp.items.splice(q, 0, {k: 'updinfo', t: 'Updates', type: 'info'}, {k: 'updNow', t: 'Check for updates', d: 'New versions download by themselves and install while the wall is idle', type: 'act'}); }
+}
+if (!OH) featureSettings();
+INFO.updinfo = updLine;
+INFO.ramInfo = () => { const h = hijri(); const r = ramadanLine(); return r || (h ? (h.m === 9 ? 'Ramadan' : 'Not Ramadan today') : 'Unknown'); };
+APPACT.updNow = () => { const u = CFG && CFG.update; if (u && u.status === 'ready') { toast('Installing. Overhead restarts in a moment.'); return OH.installUpdate(); } toast('Checking for updates'); OH.checkUpdate().then(c => { CFG = c; if (st.view === 'settings') renderSettings(); const s = c.update || {}; toast(s.status === 'current' ? 'Overhead is up to date' : s.status === 'ready' ? 'Version ' + s.next + ' is ready. Press again to install.' : s.status === 'dev' ? 'Updates are off while testing' : s.status === 'error' ? 'Could not check for updates' : 'Downloading the new version'); }); };
+if (typeof ACTS === 'object') { ACTS.testBrief = () => speakBriefing(); }
+window.EXTRA_ACT = {testBrief: () => speakBriefing(), updNow: () => APPACT.updNow()};
+
+/* ---------- phone remote messages ---------- */
+window.REMOTE_X = {
+  open: m => { const a = APP[m.id]; if (!a) return; closeOptions(); if (st.view === 'launch') closeLaunch(); openFresh(a, m.q && a.search ? {url: a.search + encodeURIComponent(m.q), q: m.q} : {}); },
+  name: m => { S.name = String(m.v || '').trim().slice(0, 30); save(); heroKey = ''; renderHome(); toast(S.name ? 'Hello, ' + S.name : 'Name removed'); },
+  briefing: () => speakBriefing(),
+  photos: () => { leaveOverlays(); if (st.view === 'launch') closeLaunch(); openFresh(APP.ph, {}); },
+  slideshow: () => { if (st.view !== 'photov') { leaveOverlays(); show('photov'); } photoLoad().then(() => { renderPhotos(); slideshow(); }); },
+  player: m => {
+    if (m.stop) return stopSnd();
+    if (m.surah) { SN.surah = Math.max(1, Math.min(114, +m.surah)); localStorage.setItem('oh-surah', SN.surah); }
+    const r = RECITERS.find(x => x.id === m.reciter), s = SOUNDS.find(x => x.id === m.sound);
+    if (r) playSurah(r); else if (s) playAmb(s); else if (m.toggle && SN.audio) SN.audio.paused ? SN.audio.play() : SN.audio.pause();
+  }
+};
+
+/* ---------- wiring to the laptop ---------- */
+if (OH) {
+  OH.on('running', refreshRunning);
+  OH.running().then(refreshRunning).catch(() => {});
+  OH.on('phone-notify', phoneNotify);
+  OH.on('photo', photoArrived);
+  OH.on('np', np => { NP = np; renderNP(); });
+  OH.nowPlaying().then(np => { NP = np; renderNP(); }).catch(() => {});
+  OH.on('update', u => { if (CFG) CFG.update = u; if (st.view === 'settings') renderSettings(); });
+  OH.on('updated', v => notify({force: true, icon: 'bell', color: 'linear-gradient(150deg,#8b7cf6,#5b4bd6)', app: 'Overhead', title: 'Updated to version ' + (v || ''), body: 'New things are in Settings and on the home screen.'}));
+  OH.savedPlaces().then(l => { st.saved = new Set(l); }).catch(() => {});
+}
+setInterval(() => { ramadanTick(); if (st.view === 'home') renderNP(); }, 20000); ramadanTick();
+
+/* ===== end of features ===== */
 if (OH) appInit();
 arcInit();
 buildRow(); renderHome(); applyAll(); show('home'); poke(); fetchWx(); st.dkAt = Date.now() + (OH ? (S.dhikr === 'Off' ? 0 : S.dhikr * 60000) : 25000); setInterval(fetchWx, 30 * 60000);

@@ -146,6 +146,55 @@ details.card[open] summary{margin-bottom:12px}
 #gpTurn{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:#08080d;z-index:4}
 #gpTurn b{font-size:22px}#gpTurn span{color:var(--mute);font-size:15px;line-height:1.5;max-width:300px}
 @media (orientation:portrait){#gp.web #gpTurn{display:flex}}
+
+/* ---------- calmer, Apple-remote look ---------- */
+html,body{background:#000}
+:root{--glass:#16161a}
+.glass{background:#16161a;box-shadow:none}
+.card.glass,.card{border-radius:22px}
+.pill.glass{background:#1c1c21}
+.sq.glass{background:#16161a}
+nav{background:rgba(18,18,22,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+nav button.on{background:#2a2a30}
+.dpad .ring{background:radial-gradient(circle at 50% 35%,#2a2a30,#17171b 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 40px -20px rgba(0,0,0,.9)}
+.dpad .ok{background:radial-gradient(circle at 50% 30%,#3a3a42,#24242a);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.5)}
+.okhint{text-align:center;font-size:12px;color:var(--mute);margin:-4px 0 12px}
+#npC{display:flex;align-items:center;gap:14px;padding:12px 14px;margin-bottom:12px}
+#npC[hidden]{display:none}
+#npC .art{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#34e383,#0c8a50)}
+#npC .art svg{width:24px;height:24px}
+#npC .tx{flex:1;min-width:0}
+#npC small{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+#npC b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npC span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npC button{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:#24242a;flex:none}
+#npC button svg{width:18px;height:18px}
+#runC{margin-bottom:12px}
+#runC[hidden]{display:none}
+#runC .rl{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.rc{display:flex;align-items:center;gap:8px;flex:none;height:40px;padding:0 6px 0 12px;border-radius:20px;background:#1c1c21;font-size:14px;font-weight:600}
+.rc i{width:10px;height:10px;border-radius:5px;flex:none}
+.rc button{width:28px;height:28px;border-radius:14px;display:grid;place-items:center;background:#2c2c33}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.at{position:relative;aspect-ratio:16/10;border-radius:16px;display:flex;align-items:flex-end;padding:10px;font-size:14px;font-weight:800;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.at:active{transform:scale(.95)}
+.at .rd{position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:4px;background:#fff;box-shadow:0 0 8px #fff}
+.agrp{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 4px 10px}
+.agrp:first-child{margin-top:4px}
+.sel{width:100%;height:46px;border-radius:14px;background:#1c1c21;color:#fff;border:0;padding:0 12px;font:inherit;font-size:15px;margin-bottom:10px}
+/* gamepad: a real controller, dark with coloured letters */
+#gp{background:#0b0b0e}
+#gp .bgp{background:radial-gradient(70% 90% at 50% 120%,rgba(255,255,255,.05),transparent)}
+#gdp{background:radial-gradient(circle at 50% 40%,#1d1d22,#121215 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px -18px #000}
+#gdp i{background:#2a2a31;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.5)}
+#gdp b{color:rgba(255,255,255,.55);font-size:18px}
+#gdp b.on{color:#fff;text-shadow:none;background:rgba(255,255,255,.14);border-radius:12px}
+#gab [data-gb]{background:radial-gradient(circle at 50% 30%,#2e2e36,#1b1b20)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 18px -6px #000;font-size:26px}
+#gab .ya{color:#facc15}#gab .xa{color:#60a5fa}#gab .ba{color:#f87171}#gab .aa{color:#4ade80}
+#gab [data-gb].on{transform:scale(.92);filter:none;color:#0b0b0e}
+#gab .ya.on{background:#facc15!important}#gab .xa.on{background:#60a5fa!important}#gab .ba.on{background:#f87171!important}#gab .aa.on{background:#4ade80!important}
+#gpTop .sm{background:#1c1c21;box-shadow:none}
+#gpTip{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:rgba(255,255,255,.35)}
 </style>
 </head>
 <body>
@@ -159,6 +208,8 @@ details.card[open] summary{margin-bottom:12px}
     <button class="pill glass" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7 M5 10v10h14V10"/></svg>Home</button>
     <button class="pill glass" data-k="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search</button>
   </div>
+  <div class="card glass" id="npC" hidden><div class="art" id="npArt"></div><div class="tx"><small id="npApp"></small><b id="npT"></b><span id="npA"></span></div><button data-media="PREV" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6z M9.5 12L18 18V6z"/></svg></button><button data-media="PLAY_PAUSE" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg></button></div>
+  <div id="runC" hidden><div class="lbl" style="margin:0 4px 8px">Open now</div><div class="rl" id="runL"></div></div>
   <div class="dwrap"><div class="dpad" id="dpad">
     <div class="ring glass"></div>
     <div class="gap"></div>
@@ -168,6 +219,7 @@ details.card[open] summary{margin-bottom:12px}
     <div class="arr r" data-d="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
     <div class="ok" data-d="ok">OK</div>
   </div></div>
+  <div class="okhint">Hold OK on an app for options, like closing it</div>
   <div class="row4">
     <button class="sq glass" data-media="PLAY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Play</button>
     <button class="sq glass" id="mBtn" data-k="music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Lo-fi</button>
@@ -178,9 +230,12 @@ details.card[open] summary{margin-bottom:12px}
     <div class="slider" id="vol"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
   </div>
   <div class="card glass"><h4><span>Quick</span></h4>
-    <div class="chips"><button class="chip" id="dndC" data-x="dnd">Do not disturb</button><button class="chip" data-x="moodsheet">Window mood</button><button class="chip" data-k="skynow">Tonight&rsquo;s sky</button><button class="chip" data-x="link">Send a link</button></div>
+    <div class="chips"><button class="chip" id="dndC" data-x="dnd">Do not disturb</button><button class="chip" data-x="moodsheet">Window mood</button><button class="chip" data-k="skynow">Tonight&rsquo;s sky</button><button class="chip" data-x="link">Send a link</button><button class="chip" data-x="typepane">Type on the wall</button><button class="chip" data-x="briefing">Read me the news</button></div>
   </div>
 </section>
+
+<!-- APPS -->
+<section class="pane" id="p-apps"><div id="appsG"></div><p class="hint" style="margin-top:16px">Tap to open on the wall. Long-press an app that is open to close it.</p></section>
 
 <!-- TOUCHPAD -->
 <section class="pane" id="p-pad">
@@ -214,6 +269,15 @@ details.card[open] summary{margin-bottom:12px}
     <div class="chips" id="durs"></div>
     <div class="chips" style="margin-top:12px"><button class="chip" data-x="window">Show it full screen now</button></div>
   </div>
+  <div class="card glass"><h4><span>Listen</span><b id="lsT"></b></h4>
+    <select class="sel" id="lsR"><option value="afs">Mishary Alafasy</option><option value="sds">Abdul Rahman Al-Sudais</option><option value="maher">Maher Al-Muaiqly</option><option value="minsh">Mohamed Siddiq Al-Minshawi</option><option value="basit">Abdul Basit Abdul Samad</option></select>
+    <select class="sel" id="lsS"></select>
+    <div class="chips"><button class="chip" id="lsGo">Play the Quran</button><button class="chip" data-snd="rain">Rain</button><button class="chip" data-snd="waves">Waves</button><button class="chip" data-snd="wind">Wind</button><button class="chip" data-snd="fire">Fireplace</button><button class="chip" data-snd="brown">Deep noise</button><button class="chip warn" data-snd="stop">Stop</button></div>
+  </div>
+  <div class="card glass"><h4><span>Photos</span></h4>
+    <div class="chips"><button class="chip" data-x="photos">Open Photos</button><button class="chip" data-x="slideshow">Start a slideshow</button></div>
+    <p class="hint">To put a photo or video on the wall, open it in your gallery, press Share and choose Overhead.</p>
+  </div>
   <div class="card glass"><h4><span>Lo-fi radio</span><b id="mvT"></b></h4>
     <div class="chips" style="margin-bottom:12px"><button class="chip" id="mOn" data-x="music">Play</button></div>
     <div class="slider" id="mvol"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div>
@@ -233,6 +297,14 @@ details.card[open] summary{margin-bottom:12px}
   <div class="card glass"><h4><span>Alarm</span><b id="alT"></b></h4>
     <div class="two"><input class="inp" type="time" id="alTime" value="07:00"><button class="pill pri" id="alSet">Set alarm</button></div>
     <p class="hint">A one-time alarm. Repeating alarms and your timetable are in Settings on the wall.</p>
+  </div>
+  <div class="card glass" id="ntCard" hidden><h4><span>Phone notifications on the wall</span><b id="ntT"></b></h4>
+    <div class="chips" id="ntApps"></div>
+    <div class="chips" style="margin-top:10px"><button class="chip" id="ntOn" data-x="ntOn">Show notifications</button><button class="chip" id="ntTx" data-x="ntText">Show message text</button><button class="chip" data-x="ntAccess">Notification access</button></div>
+    <p class="hint">Android asks once to let Overhead read notifications. They only go to your laptop on this Wi-Fi.</p>
+  </div>
+  <div class="card glass"><h4><span>Your name</span></h4>
+    <div class="two"><input class="inp" id="nmIn" placeholder="For the greeting on the wall" autocomplete="off" maxlength="30"><button class="pill pri" id="nmGo">Save</button></div>
   </div>
   <div class="lbl" style="margin-top:22px">Connect</div>
   <details class="card glass"><summary>Google Calendar<span id="calS">Not connected</span></summary>
@@ -266,7 +338,7 @@ details.card[open] summary{margin-bottom:12px}
 <nav>
   <button class="on" data-tab="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>Remote</button>
   <button data-tab="pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z M4 15h16 M12 15v5"/></svg>Touchpad</button>
-  <button data-tab="type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M8 14h8"/></svg>Type</button>
+  <button data-tab="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg>Apps</button>
   <button data-tab="pad2" id="gpTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z M7 10v4 M5 12h4 M15 11h.01 M18 13h.01"/></svg>Gamepad</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg>More</button>
 </nav>
@@ -300,6 +372,7 @@ details.card[open] summary{margin-bottom:12px}
   <div id="gpTop"><span class="sm" data-gb="select">View</span><span class="sm" data-k="home">Home</span><span class="sm" data-gb="start">Menu</span></div>
   <div id="gpNow"></div>
   <div id="gdp"><i class="v"></i><i class="h"></i><b class="u">&#9650;</b><b class="d">&#9660;</b><b class="l">&#9664;</b><b class="r">&#9654;</b></div>
+  <div id="gpTip">Player two in two-player games</div>
   <div id="gab"><span class="ya" data-gb="y">Y</span><span class="xa" data-gb="x">X</span><span class="ba" data-gb="b">B</span><span class="aa" data-gb="a">A</span></div>
   <div id="gpTurn"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#a99cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h6v14H7z M17 9a6 6 0 0 1 3 5 M20 14l1-3 M20 14l-3-1"/></svg><b>Turn your phone sideways</b><span>The gamepad works best held like a controller, with both thumbs.</span></div>
 </div>
@@ -313,7 +386,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
 const APPB = window.OverheadApp || null;
 const buzz = (ms = 8) => { try { if (APPB) APPB.vibrate(Array.isArray(ms) ? ms[0] : ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
-let ws = null, ready = false, retry = 0, retryT = null, state = {}, code = '';
+let ws = null, ready = false, retry = 0, retryT = null, state = {}, code = '', running = [];
 
 /* ---------- connection ---------- */
 function connect() {
@@ -331,9 +404,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && (!
 addEventListener('pageshow', () => { if (!ws || ws.readyState > 1) connect(); });
 
 function onMsg(m) {
-  if (m.t === 'paired') { LS.set('oh-token', m.token); ready = true; $('#pair').classList.add('gone'); $('#banner').classList.remove('on'); setNow('Connected', true); return; }
+  if (m.t === 'paired') { LS.set('oh-token', m.token); if (APPB && APPB.setToken) try { APPB.setToken(m.token); } catch (x) {} send({t: 'running?'}); send({t: 'np?'}); ready = true; $('#pair').classList.add('gone'); $('#banner').classList.remove('on'); setNow('Connected', true); return; }
   if (m.t === 'needcode') { ready = false; $('#banner').classList.remove('on'); showPair(m.wrong); return; }
   if (m.t === 'state') { state = m; render(); return; }
+  if (m.t === 'running') { running = m.list || []; renderRun(); return; }
+  if (m.t === 'np') { renderNp(m.np); return; }
   if (m.t === 'levels') { if (m.vol != null) setSlider(sliders.vol, m.vol); if (m.bright != null) setSlider(sliders.bright, m.bright); return; }
   if (m.t === 'answer') { if (m.q) $('#cQ').textContent = '\u201c' + m.q + '\u201d'; typeAnswer(m.say || ''); return; }
   if (m.t === 'cfgok') { const box = {calendarUrl: '#calMsg', claudeKey: '#keyMsg', retroPath: '#gmMsg'}[m.k]; if (box) { $(box).textContent = m.msg || ''; $(box).classList.toggle('bad', !m.ok); } if (m.ok) buzz(20); return; }
@@ -389,6 +464,7 @@ document.addEventListener('click', e => {
   if (sl) { buzz(); const n = +sl.dataset.sleep; cmd(n ? {t: 'sleep', min: n} : {t: 'sleep', cancel: true}); return toast(n ? `Sleep in ${n} minutes` : 'Sleep timer off'); }
   if (x) {
     buzz(); const a = x.dataset.x;
+    if (XA[a]) return XA[a]();
     if (a === 'dnd') return cmd({t: 'dnd'});
     if (a === 'music') return cmd({t: 'music'});
     if (a === 'screenoff') { cmd({t: 'screenoff'}); return toast('Picture off. Press any button to bring it back.'); }
@@ -412,12 +488,14 @@ function hit(el) { el.classList.add('hit'); setTimeout(() => el.classList.remove
     return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   };
   const el = z => z === 'ok' ? pad.querySelector('.ok') : pad.querySelector(`[data-d="${z}"]`);
-  const stop = () => { clearTimeout(rep); clearInterval(rep); rep = null; if (held) el(held).classList.remove('hit'); held = null; };
+  let okHold = null;
+  const stop = () => { if (held === 'ok' && okHold && okHold !== 'fired') { clearTimeout(okHold); cmd({t: 'key', k: 'ok'}); } okHold = null; clearTimeout(rep); clearInterval(rep); rep = null; if (held) el(held).classList.remove('hit'); held = null; };
   pad.addEventListener('pointerdown', e => {
     e.preventDefault(); const z = zone(e.clientX, e.clientY); if (!z) return;
     stop(); held = z; start = Date.now(); el(z).classList.add('hit'); buzz(z === 'ok' ? 14 : 8);
-    cmd({t: 'key', k: z});
-    if (z !== 'ok') rep = setTimeout(() => { rep = setInterval(() => { if (held) { cmd({t: 'key', k: held}); buzz(4); } }, 115); }, 420);
+    if (z === 'ok' && state.ctx === 'ui') { okHold = setTimeout(() => { okHold = 'fired'; buzz([20]); cmd({t: 'key', k: 'hold'}); }, 480); }
+    else cmd({t: 'key', k: z});
+    if (z !== 'ok') rep = setTimeout(() => { rep = setInterval(() => { if (held) { cmd({t: 'key', k: held}); buzz(4); } }, 90); }, 320);
     try { pad.setPointerCapture(e.pointerId); } catch (x) {}
   });
   pad.addEventListener('pointerup', stop); pad.addEventListener('pointercancel', stop); pad.addEventListener('lostpointercapture', stop);
@@ -592,6 +670,67 @@ window.ohSleep = () => { clearTimeout(retryT); if (ws) { ws.onclose = null; try 
 window.ohWake = () => { if (!ws || ws.readyState > 1 || !ready) { retry = 0; connect(); } };
 
 let toastT;
+/* ---------- apps, open now, now playing, listen, notifications ---------- */
+const APPS = [
+  ['Watch', [['yt','YouTube','#ff6b6b','#d0213f'],['nf','Netflix','#f2467a','#8f1650'],['cr','Crunchyroll','#ffa24a','#e2541b'],['sh','Shahid','#21d1b0','#0b7d72'],['wi','WATCH IT','#ffcf4a','#d97706'],['os','OSN+','#7dd3fc','#1d4ed8'],['sz','STARZPLAY','#a5b4fc','#3730a3'],['pv','Prime Video','#3aa7ff','#1565c0'],['dp','Disney+','#4f7bff','#1b2a8f'],['atv','Apple TV+','#d4d4d8','#3f3f46'],['tw','Twitch','#b088ff','#6441a5'],['kk','Kick','#86efac','#15803d']]],
+  ['Today', [['news','News','#e2e8f0','#475569'],['ph','Photos','#fda4af','#be185d'],['snd','Listen','#99f6e4','#0f766e'],['sky','Tonight’s sky','#7b8cff','#2b2f8f']]],
+  ['Music', [['sp','Spotify','#34e383','#0c8a50'],['ym','YouTube Music','#ff6b6b','#b3122e'],['an','Anghami','#c084fc','#6b2bd9'],['sc','SoundCloud','#ff9a4d','#e8541b']]],
+  ['Play', [['ac','Arcade','#a78bfa','#db2777'],['gm','Retro games','#9478ff','#4a2bd4'],['xb','Xbox Cloud','#4ade80','#107c10'],['gf','GeForce NOW','#a3e635','#4c8a0a'],['ch','Chess','#9bc45f','#4b7a25'],['pk','Poki','#4cc2ff','#1e6fe8']]],
+  ['Learn and more', [['ka','Khan Academy','#2dd4a7','#0f8a6a'],['co','Coursera','#5a9bff','#0056d2'],['td','TED','#ff5a5a','#b5121b'],['du','Duolingo','#8ee05f','#46a302'],['wk','Wikipedia','#a7b0c2','#525b70'],['wb','Web','#5aa2ff','#1f5fd1']]]
+];
+const APPC = {}; APPS.forEach(([, l]) => l.forEach(a => { APPC[a[0]] = a; }));
+function renderApps() {
+  $('#appsG').innerHTML = APPS.map(([g, l]) => `<div class="agrp">${g}</div><div class="agrid">${l.map(([id, n, c1, c2]) => `<button class="at" data-app="${id}" style="background:linear-gradient(150deg,${c1},${c2} 75%)">${running.some(r => r.id === id) ? '<i class="rd"></i>' : ''}${n}</button>`).join('')}</div>`).join('');
+}
+renderApps();
+{
+  let lp = null, lpFired = false;
+  const g = $('#appsG');
+  g.addEventListener('pointerdown', e => { const b = e.target.closest('[data-app]'); if (!b) return; lpFired = false; lp = setTimeout(() => { lpFired = true; const id = b.dataset.app; if (running.some(r => r.id === id)) { buzz([20]); cmd({t: 'close', id}); toast((APPC[id] || [, id])[1] + ' closed'); } }, 550); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => g.addEventListener(ev, () => clearTimeout(lp)));
+  g.addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (!b || lpFired) return; buzz(10); if (cmd({t: 'open', id: b.dataset.app})) { toast('Opening ' + (APPC[b.dataset.app] || [, ''])[1]); $('nav button[data-tab="remote"]').click(); } });
+}
+function renderRun() {
+  $('#runC').hidden = !running.length;
+  $('#runL').innerHTML = running.map(r => { const c = APPC[r.id]; return `<span class="rc"><i style="background:${c ? c[2] : '#fff'}"></i>${(c ? c[1] : r.name) || r.id}<button data-close="${r.id}" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></span>`; }).join('');
+  renderApps();
+}
+$('#runL').addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) { buzz(12); cmd({t: 'close', id: b.dataset.close}); return; } const r = e.target.closest('.rc'); if (r) { const id = r.querySelector('[data-close]').dataset.close; cmd({t: 'open', id}); } });
+function renderNp(np) {
+  const c = $('#npC'); if (!np || !np.title || np.status !== 'Playing') { c.hidden = true; return; }
+  const app = /spotify/i.test(np.app) ? 'Spotify' : /edge/i.test(np.app) ? 'Edge' : /chrome/i.test(np.app) ? 'Chrome' : 'Playing';
+  c.hidden = false; $('#npApp').textContent = 'Now playing · ' + app; $('#npT').textContent = np.title; $('#npA').textContent = np.artist || np.album || '';
+  $('#npArt').style.background = app === 'Spotify' ? 'linear-gradient(150deg,#34e383,#0c8a50)' : 'linear-gradient(150deg,#a78bfa,#6d28d9)';
+  $('#npArt').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>';
+}
+const SUR = 'Al-Fatihah,Al-Baqarah,Ali Imran,An-Nisa,Al-Maidah,Al-Anam,Al-Araf,Al-Anfal,At-Tawbah,Yunus,Hud,Yusuf,Ar-Rad,Ibrahim,Al-Hijr,An-Nahl,Al-Isra,Al-Kahf,Maryam,Ta-Ha,Al-Anbiya,Al-Hajj,Al-Muminun,An-Nur,Al-Furqan,Ash-Shuara,An-Naml,Al-Qasas,Al-Ankabut,Ar-Rum,Luqman,As-Sajdah,Al-Ahzab,Saba,Fatir,Ya-Sin,As-Saffat,Sad,Az-Zumar,Ghafir,Fussilat,Ash-Shura,Az-Zukhruf,Ad-Dukhan,Al-Jathiyah,Al-Ahqaf,Muhammad,Al-Fath,Al-Hujurat,Qaf,Adh-Dhariyat,At-Tur,An-Najm,Al-Qamar,Ar-Rahman,Al-Waqiah,Al-Hadid,Al-Mujadilah,Al-Hashr,Al-Mumtahanah,As-Saff,Al-Jumuah,Al-Munafiqun,At-Taghabun,At-Talaq,At-Tahrim,Al-Mulk,Al-Qalam,Al-Haqqah,Al-Maarij,Nuh,Al-Jinn,Al-Muzzammil,Al-Muddaththir,Al-Qiyamah,Al-Insan,Al-Mursalat,An-Naba,An-Naziat,Abasa,At-Takwir,Al-Infitar,Al-Mutaffifin,Al-Inshiqaq,Al-Buruj,At-Tariq,Al-Ala,Al-Ghashiyah,Al-Fajr,Al-Balad,Ash-Shams,Al-Layl,Ad-Duha,Ash-Sharh,At-Tin,Al-Alaq,Al-Qadr,Al-Bayyinah,Az-Zalzalah,Al-Adiyat,Al-Qariah,At-Takathur,Al-Asr,Al-Humazah,Al-Fil,Quraysh,Al-Maun,Al-Kawthar,Al-Kafirun,An-Nasr,Al-Masad,Al-Ikhlas,Al-Falaq,An-Nas'.split(',');
+$('#lsS').innerHTML = SUR.map((n, i) => `<option value="${i + 1}">${i + 1}. ${n}</option>`).join('');
+$('#lsR').value = LS.get('oh-rec') || 'afs'; $('#lsS').value = LS.get('oh-sur') || '1';
+$('#lsGo').addEventListener('click', () => { buzz(); LS.set('oh-rec', $('#lsR').value); LS.set('oh-sur', $('#lsS').value); if (cmd({t: 'player', reciter: $('#lsR').value, surah: +$('#lsS').value})) toast('Playing on the wall'); });
+$$('[data-snd]').forEach(b => b.addEventListener('click', () => { buzz(); const v = b.dataset.snd; cmd(v === 'stop' ? {t: 'player', stop: true} : {t: 'player', sound: v}); toast(v === 'stop' ? 'Stopped' : b.textContent + ' on the wall'); }));
+$('#nmIn').value = LS.get('oh-name') || '';
+$('#nmGo').addEventListener('click', () => { const v = $('#nmIn').value.trim(); LS.set('oh-name', v); if (cmd({t: 'name', v})) toast(v ? 'Saved' : 'Name removed'); });
+const NT_APPS = [['com.whatsapp', 'WhatsApp'], ['com.whatsapp.w4b', 'WhatsApp Business'], ['com.instagram.android', 'Instagram'], ['org.telegram.messenger', 'Telegram'], ['com.facebook.orca', 'Messenger'], ['com.snapchat.android', 'Snapchat'], ['calls', 'Calls']];
+function renderNt() {
+  if (!APPB || !APPB.notifyOn) return;
+  $('#ntCard').hidden = false;
+  const on = APPB.notifyOn(), access = APPB.notifyAccess(), list = (APPB.notifyApps() || '').split(',');
+  $('#ntT').textContent = !access ? 'Needs access' : on ? 'On' : 'Off';
+  $('#ntOn').classList.toggle('on', on && access); $('#ntTx').classList.toggle('on', APPB.notifyText());
+  $('#ntApps').innerHTML = NT_APPS.map(([p, n]) => `<button class="chip${list.includes(p) ? ' on' : ''}" data-nt="${p}">${n}</button>`).join('');
+}
+$('#ntApps').addEventListener('click', e => { const b = e.target.closest('[data-nt]'); if (!b || !APPB) return; buzz(); const l = new Set((APPB.notifyApps() || '').split(',').filter(Boolean)); l.has(b.dataset.nt) ? l.delete(b.dataset.nt) : l.add(b.dataset.nt); APPB.setNotifyApps([...l].join(',')); renderNt(); });
+const XA = {
+  typepane: () => { $$('nav button').forEach(x => x.classList.remove('on')); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-type')); setTimeout(() => $('#txt').focus(), 60); },
+  briefing: () => { if (cmd({t: 'briefing'})) toast('Reading the news on the wall'); },
+  photos: () => cmd({t: 'photos'}), slideshow: () => cmd({t: 'slideshow'}),
+  ntOn: () => { if (!APPB) return; if (!APPB.notifyAccess()) { APPB.openNotifyAccess(); return; } APPB.setNotify(!APPB.notifyOn()); renderNt(); },
+  ntText: () => { if (!APPB) return; APPB.setNotifyText(!APPB.notifyText()); renderNt(); },
+  ntAccess: () => { if (APPB) APPB.openNotifyAccess(); }
+};
+renderNt();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNt(); if (ready) { send({t: 'running?'}); send({t: 'np?'}); } } });
+
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
 
 if (!LS.get('oh-token') && !/pair=/.test(location.hash)) { $('#pair').classList.remove('gone'); }

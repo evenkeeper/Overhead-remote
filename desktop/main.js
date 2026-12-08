@@ -10,6 +10,8 @@ const { fetchCalendar } = require('./lib/calendar');
 const FW = require('./lib/firewall');
 const { createUpdater } = require('./lib/updater');
 const claude = require('./lib/claude');
+const news = require('./lib/news');
+const { pathToFileURL } = require('url');
 const QRCode = require('qrcode');
 const dgram = require('dgram');
 const os = require('os');
@@ -111,36 +113,92 @@ function spotifyUri(u, q) {
   try { const x = new URL(u); if (/spotify\.com$/.test(x.hostname)) { const m = x.pathname.match(/\/(track|album|playlist|artist|episode|show)\/(\w+)/); if (m) return `spotify:${m[1]}:${m[2]}`; } } catch (e) {}
   return 'spotify:';
 }
-function openView(a) {
-  closeView(false);
-  view = new WebContentsView({ webPreferences: { session: appsSession(), contextIsolation: true, sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
-  view.setBackgroundColor('#000000');
-  main.contentView.addChildView(view); fitView();
-  viewApp = a;
-  const tv = a.mode === 'tv' && store.get('ytLayout') === 'TV';
-  if (tv) view.webContents.setUserAgent(TV_UA);
+/* ---------- apps that open inside Overhead ----------
+   Up to three stay alive in the background, paused, so going back to one puts you exactly where you were.
+   The page each app was on is also saved, so it comes back after a restart too. */
+const live = new Map(); const LIVE_MAX = 3;
+let lastUrls = null, lastSaveT = null;
+function urls() { if (!lastUrls) lastUrls = store.get('lastUrls') || {}; return lastUrls; }
+function remember(id, url) {
+  if (!id || !/^https?:/.test(url || '') || /accounts\.google|\/signin|\/login/i.test(url)) return;
+  urls()[id] = { url, at: Date.now() };
+  clearTimeout(lastSaveT); lastSaveT = setTimeout(() => store.set('lastUrls', lastUrls), 1500);
+}
+function forget(id) { if (urls()[id]) { delete lastUrls[id]; store.set('lastUrls', lastUrls); } }
+function savedUrl(id) { const u = urls()[id]; return u && Date.now() - u.at < 14 * 864e5 ? u.url : ''; }
+function running() {
+  const out = [...live.values()].sort((a, b) => b.used - a.used).map(r => ({ id: r.a.id, name: r.a.name, title: r.view.webContents.getTitle() || '', kind: 'view', front: r.view === view }));
+  if (ext && ext.app) out.unshift({ id: ext.app.id, name: ext.app.name, title: '', kind: ext.kind, front: ctx === 'external' });
+  return out;
+}
+function sendRunning() { const l = running(); sendUI('running', l); if (server) server.broadcast({ t: 'running', list: l }); pushState(); }
+function startUrl(a, tv) {
   let url = a.url;
   if (a.mode === 'tv') {
     const vid = ytId(a.url);
     if (vid) url = tv ? 'https://www.youtube.com/tv#/watch?v=' + vid : 'https://www.youtube.com/watch?v=' + vid;
-    else url = tv ? (a.q ? 'https://www.youtube.com/tv#/search?q=' + encodeURIComponent(a.q) : 'https://www.youtube.com/tv') : (a.q ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(a.q) : 'https://www.youtube.com');
+    else if (a.q) url = tv ? 'https://www.youtube.com/tv#/search?q=' + encodeURIComponent(a.q) : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(a.q);
+    else url = tv ? 'https://www.youtube.com/tv' : 'https://www.youtube.com';
   }
+  if (!a.explicit) { const saved = savedUrl(a.id); if (saved) url = saved; }
+  return url;
+}
+function makeView(a) {
+  const v = new WebContentsView({ webPreferences: { session: appsSession(), contextIsolation: true, sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false } });
+  v.setBackgroundColor('#000000');
+  const tv = a.mode === 'tv' && store.get('ytLayout') === 'TV';
+  if (tv) v.webContents.setUserAgent(TV_UA);
+  const wc = v.webContents;
+  wc.setWindowOpenHandler(({ url: u }) => { if (/^https?:/.test(u)) wc.loadURL(u); return { action: 'deny' }; });
+  wc.on('did-fail-load', (_e, code, desc, u, isMain) => { if (isMain && code !== -3 && view === v) toOverlay('toast', 'Could not load ' + (a.name || 'the page') + '. Check the internet.'); });
+  wc.on('did-navigate', (_e, u) => remember(a.id, u));
+  wc.on('did-navigate-in-page', (_e, u, isMain) => { if (isMain) remember(a.id, u); });
+  wc.on('page-title-updated', () => sendRunning());
+  wc.on('render-process-gone', () => closeApp(a.id, false));
+  wc.on('before-input-event', (e, input) => { if (input.type === 'keyDown' && (input.key === 'F12' || (input.key === 'Escape' && input.shift))) { e.preventDefault(); goHome(); } });
+  const rec = { view: v, a, used: Date.now(), tv, wasPlaying: false };
+  live.set(a.id, rec);
+  wc.loadURL(startUrl(a, tv)).catch(() => {});
+  return rec;
+}
+function showView(rec) {
+  if (view && view !== rec.view) hideView();
+  main.contentView.addChildView(rec.view); view = rec.view; viewApp = rec.a; rec.used = Date.now(); fitView();
   if (!main.isFocused()) focusMain();
-  view.webContents.setWindowOpenHandler(({ url: u }) => { if (/^https?:/.test(u)) view.webContents.loadURL(u); return { action: 'deny' }; });
-  view.webContents.on('did-fail-load', (_e, code, desc, u, isMain) => { if (isMain && code !== -3) toOverlay('toast', 'Could not load ' + (a.name || 'the page') + '. Check the internet.'); });
-  view.webContents.on('before-input-event', (e, input) => {
-    if (input.type === 'keyDown' && (input.key === 'F12' || (input.key === 'Escape' && input.shift))) { e.preventDefault(); goHome(); }
-  });
-  view.webContents.loadURL(url).catch(() => {});
-  view.webContents.focus();
-  if (a.mode === 'web') { const [w, h] = main.getContentSize(); cursor = { on: true, x: w / 2, y: h / 2 }; sendCursor(); }
-  setCtx('view');
-  toOverlay('hint', { mode: a.mode, name: a.name });
+  rec.view.webContents.focus();
+  if (rec.wasPlaying) { rec.wasPlaying = false; rec.view.webContents.executeJavaScript('document.querySelectorAll("video,audio").forEach(m=>{try{m.play()}catch(e){}})').catch(() => {}); }
+  cursorOff();
+  if (rec.a.mode === 'web') { const [w, h] = main.getContentSize(); cursor = { on: true, x: w / 2, y: h / 2 }; sendCursor(); }
+  setCtx('view'); sendRunning();
+  toOverlay('hint', { mode: rec.a.mode, name: rec.a.name });
+}
+function hideView() {
+  if (!view) return;
+  const v = view, rec = [...live.values()].find(r => r.view === v);
+  v.webContents.executeJavaScript('(()=>{let p=false;document.querySelectorAll("video,audio").forEach(m=>{if(!m.paused&&!m.ended){p=true}try{m.pause()}catch(e){}});return p})()').then(p => { if (rec) rec.wasPlaying = !!p; }).catch(() => {});
+  try { main.contentView.removeChildView(v); } catch (e) {}
+  view = null; viewApp = null; cursorOff();
+}
+function closeApp(id, fresh) {
+  const r = live.get(id);
+  if (r) { if (view === r.view) hideView(); try { r.view.webContents.close(); } catch (e) {} live.delete(id); }
+  if (ext && ext.app && ext.app.id === id) closeExternal();
+  if (fresh) forget(id);
+  sendRunning();
+}
+function openView(a) {
+  if (ext) closeExternal();
+  let rec = live.get(a.id);
+  if (rec && a.explicit) rec.view.webContents.loadURL(startUrl(a, rec.tv)).catch(() => {});
+  if (!rec) {
+    rec = makeView(a);
+    const extra = [...live.values()].filter(r => r !== rec).sort((x, y) => x.used - y.used);
+    while (live.size > LIVE_MAX && extra.length) { const old = extra.shift(); closeApp(old.a.id, false); }
+  }
+  showView(rec);
 }
 function closeView(notify = true) {
-  if (!view) return;
-  try { main.contentView.removeChildView(view); view.webContents.close(); } catch (e) {}
-  view = null; viewApp = null; cursorOff();
+  hideView();
   if (notify) { setCtx('ui'); main.webContents.focus(); sendUI('app-closed'); }
 }
 function sendCursor() { if (!overlay) return; if (cursor.on) overlayShow(); overlay.webContents.send('ov', { kind: 'cursor', data: { on: cursor.on, x: cursor.x, y: cursor.y } }); }
@@ -159,22 +217,29 @@ function hasSpotify() {
   return new Promise(res => { if (!W.isWin) return res(false); if (exists(path.join(env('APPDATA'), 'Spotify\\Spotify.exe'))) return res(true); execFile('reg', ['query', 'HKCR\\spotify'], { windowsHide: true }, err => res(!err)); });
 }
 function killTree(pid) { if (!pid) return; if (W.isWin) execFile('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }, () => {}); else try { process.kill(pid); } catch (e) {} }
+const CDP_PORT = 9333;
+// Asks the TV browser which page it's on, so Netflix and the rest reopen exactly there.
+async function browserUrl() {
+  try { const r = await fetch(`http://127.0.0.1:${CDP_PORT}/json`, { signal: AbortSignal.timeout(800) }); const list = await r.json(); const p = list.find(t => t.type === 'page' && /^https?:/.test(t.url)); return p ? p.url : ''; } catch (e) { return ''; }
+}
 function openBrowser(a, url) {
+  if (!a.explicit) url = savedUrl(a.id) || url;
   const exe = (store.get('drmBrowser') === 'Chrome' && findChrome()) || findEdge() || findChrome();
   if (!exe) { shell.openExternal(url); ext = { kind: 'shell', app: a }; setCtx('external'); return; }
   const b = targetDisplay().bounds, isEdge = /msedge/i.test(exe);
   const args = ['--user-data-dir=' + path.join(app.getPath('userData'), 'tv-browser'), '--no-first-run', '--no-default-browser-check', '--disable-session-crashed-bubble', '--autoplay-policy=no-user-gesture-required',
-    `--window-position=${b.x},${b.y}`, `--window-size=${b.width},${b.height}`, '--kiosk', url];
+    `--window-position=${b.x},${b.y}`, `--window-size=${b.width},${b.height}`, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=' + CDP_PORT, '--kiosk', url];
   if (isEdge) args.splice(args.length - 1, 0, '--edge-kiosk-type=fullscreen');
   const proc = spawn(exe, args, { detached: false, windowsHide: false });
   ext = { kind: 'browser', app: a, proc };
-  proc.on('exit', () => { if (ext && ext.proc === proc) { ext = null; backToUI(); } });
+  const poll = setInterval(async () => { if (!ext || ext.proc !== proc) return clearInterval(poll); const u = await browserUrl(); if (u) remember(a.id, u); }, 5000);
+  proc.on('exit', () => { clearInterval(poll); if (ext && ext.proc === proc) { ext = null; backToUI(); sendRunning(); } });
   proc.on('error', () => { if (ext && ext.proc === proc) { ext = null; sendUI('app-error', 'The browser could not start.'); backToUI(); } });
   setCtx('external');
   setTimeout(() => toOverlay('hint', { mode: 'external', name: a.name }), 2500);
 }
 async function openApp(a) {
-  if (view) closeView(false);
+  if (view && !((a.mode === 'tv' || a.mode === 'web'))) hideView();
   if (ext) closeExternal();
   const mode = a.mode || 'web';
   if (mode === 'tv' || mode === 'web') return openView(a);
@@ -200,9 +265,13 @@ async function openApp(a) {
   }
   shell.openExternal(a.url);
 }
-function closeExternal() { if (!ext) return; const e = ext; ext = null; if (e.kind === 'browser' && e.proc) killTree(e.proc.pid); }
+function closeExternal() {
+  if (!ext) return; const e = ext; ext = null;
+  if (e.kind === 'browser' && e.proc) browserUrl().then(u => { if (u) remember(e.app.id, u); killTree(e.proc.pid); });
+  setTimeout(sendRunning, 50);
+}
 function backToUI(home = false) { setCtx('ui'); focusMain(); sendUI('app-closed', { home }); setTimeout(overlayMaybeHide, 400); }
-function goHome(home = true) { if (view) closeView(false); closeExternal(); backToUI(home); }
+function goHome(home = true) { hideView(); closeExternal(); backToUI(home); sendRunning(); }
 
 /* ---------- send input into apps ---------- */
 const KEYMAP = { up: 'Up', down: 'Down', left: 'Left', right: 'Right', ok: 'Return', back: 'Escape', space: 'Space', bksp: 'Backspace', tab: 'Tab' };
@@ -239,7 +308,7 @@ function typeText(s) {
   sendUI('remote', { t: 'text', s });
 }
 function pauseAll() {
-  if (view) view.webContents.executeJavaScript('document.querySelectorAll("video,audio").forEach(m=>{try{m.pause()}catch(e){}})').catch(() => {});
+  for (const r of live.values()) r.view.webContents.executeJavaScript('document.querySelectorAll("video,audio").forEach(m=>{try{m.pause()}catch(e){}})').catch(() => {});
   if (ext && ext.kind !== 'retro') W.media('STOP');
 }
 
@@ -281,7 +350,7 @@ function padTick() {
   if (!pad.connected) { pad.connected = true; sendUI('pad', { connected: true }); }
   const now = Date.now();
   const edge = (on, name, fn, rep) => {
-    if (on) { if (!pad.held[name]) { pad.held[name] = true; pad.next[name] = now + 380; fn(); } else if (rep && now >= pad.next[name]) { pad.next[name] = now + 120; fn(); } }
+    if (on) { if (!pad.held[name]) { pad.held[name] = true; pad.next[name] = now + 300; fn(); } else if (rep && now >= pad.next[name]) { pad.next[name] = now + 85; fn(); } }
     else pad.held[name] = false;
   };
   const homeChord = s.guide || (s.back && s.start);
@@ -311,7 +380,11 @@ function padTick() {
   edge(s.down || s.ly > .55, 'down', () => action('down', 'pad'), true);
   edge(s.left || s.lx < -.55, 'left', () => action('left', 'pad'), true);
   edge(s.right || s.lx > .55, 'right', () => action('right', 'pad'), true);
-  edge(s.a, 'a', () => action('ok', 'pad'));
+  if (ctx === 'ui') {
+    if (s.a && !pad.aAt) { pad.aAt = now; pad.aHeld = false; }
+    else if (s.a && !pad.aHeld && now - pad.aAt > 520) { pad.aHeld = true; action('hold', 'pad'); }
+    else if (!s.a && pad.aAt) { if (!pad.aHeld) action('ok', 'pad'); pad.aAt = 0; }
+  } else { pad.aAt = 0; edge(s.a, 'a', () => action('ok', 'pad')); }
   edge(s.b, 'b', () => action('back', 'pad'));
   edge(s.x, 'x', () => action(ctx === 'ui' ? 'search' : 'space', 'pad'));
   edge(s.y, 'y', () => action('music', 'pad'));
@@ -341,6 +414,12 @@ async function onPhone(m, ws) {
     case 'shot': if (process.env.OH_DEBUG && m.name) { const win = m.win === 'overlay' ? overlay : main; win.webContents.capturePage().then(img => { fs.writeFileSync(path.join(process.env.OH_DEBUG, m.name + '.png'), img.toPNG()); server.send(ws, { t: 'shot', name: m.name }); }); } break;
     case 'eval': if (process.env.OH_DEBUG && m.js) { (m.win === 'overlay' ? overlay : main).webContents.executeJavaScript(m.js).then(r => server.send(ws, { t: 'eval', r: JSON.stringify(r) }), err => server.send(ws, { t: 'eval', r: 'ERR ' + err.message })); } break;
     case 'levels?': Promise.all([W.getVolume(), W.getBrightness()]).then(([vol, bright]) => server.send(ws, { t: 'levels', vol, bright })); break;
+    case 'open': if (typeof m.id === 'string') { if (ctx !== 'ui') goHome(false); sendUI('remote', { t: 'open', id: m.id, q: typeof m.q === 'string' ? m.q.slice(0, 200) : '' }); } break;
+    case 'running?': server.send(ws, { t: 'running', list: running() }); break;
+    case 'close': if (typeof m.id === 'string') closeApp(m.id, !!m.fresh); break;
+    case 'news?': news.load(!!m.force).then(d => server.send(ws, { t: 'news', ...d })); break;
+    case 'np?': pollNow().then(() => server.send(ws, { t: 'np', np: nowP })); break;
+    case 'name': case 'briefing': case 'photos': case 'slideshow': case 'player': case 'ramadan': sendUI('remote', m); break;
     case 'link': if (typeof m.url === 'string') { if (ctx !== 'ui') goHome(); sendUI('remote', { t: 'link', url: m.url }); } break;
     case 'pad': {
       const b = String(m.b || ''), d = !!m.d;
@@ -360,6 +439,44 @@ async function onPhone(m, ws) {
     }
   }
 }
+/* ---------- phone notifications and shared photos ---------- */
+const PHOTOS = () => path.join(app.getPath('userData'), 'photos');
+function photoList() {
+  try { return fs.readdirSync(PHOTOS()).filter(f => /\.(jpe?g|png|webp|gif|heic|mp4|webm|mov)$/i.test(f)).sort().reverse().map(f => ({ url: pathToFileURL(path.join(PHOTOS(), f)).href, video: /\.(mp4|webm|mov)$/i.test(f), name: f })); } catch (e) { return []; }
+}
+function onApi(kind, d) {
+  if (kind === 'notify') { sendUI('phone-notify', d); return; }
+  if (kind === 'photo') {
+    const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' })[d.type];
+    if (!ext) return;
+    try {
+      fs.mkdirSync(PHOTOS(), { recursive: true });
+      const file = path.join(PHOTOS(), `${new Date().toISOString().replace(/[:.]/g, '-')}-${Math.random().toString(36).slice(2, 6)}.${ext}`);
+      fs.writeFileSync(file, d.buf);
+      const all = photoList(); all.slice(300).forEach(p => { try { fs.unlinkSync(path.join(PHOTOS(), p.name)); } catch (e) {} });
+      if (d.show && ctx !== 'ui') goHome(false);
+      sendUI('photo', { url: pathToFileURL(file).href, video: ext === 'mp4' || ext === 'webm' || ext === 'mov', show: d.show });
+    } catch (e) { log('photo save failed', e.message); }
+  }
+}
+ipcMain.handle('photos', () => photoList());
+ipcMain.on('photo-delete', (_e, name) => { if (typeof name === 'string' && !/[\\/]/.test(name)) try { fs.unlinkSync(path.join(PHOTOS(), name)); } catch (e) {} });
+
+/* ---------- now playing, from Windows media controls ---------- */
+let nowP = null, nowBusy = null;
+function pollNow() {
+  if (nowBusy) return nowBusy;
+  nowBusy = W.nowPlaying().then(np => {
+    const k = JSON.stringify(np), was = JSON.stringify(nowP);
+    nowP = np; if (k !== was) { sendUI('np', np); if (server) server.broadcast({ t: 'np', np }); }
+  }).catch(() => {}).finally(() => { nowBusy = null; });
+  return nowBusy;
+}
+setInterval(() => { if (W.isWin && (phones > 0 || ctx === 'ui')) pollNow(); }, 4000);
+ipcMain.handle('now-playing', () => pollNow().then(() => nowP));
+ipcMain.on('media-key', (_e, k) => { if (['PLAY_PAUSE', 'NEXT', 'PREV', 'STOP'].includes(k)) { W.media(k); setTimeout(pollNow, 600); } });
+ipcMain.handle('news', (_e, force) => news.load(!!force));
+
 function hudBoth(icon, label, v) { if (ctx === 'ui') sendUI('hud', { icon, label, v }); else toOverlay('hud', { icon, label, v }); }
 
 /* ---------- calendar ---------- */
@@ -465,6 +582,10 @@ function applyAutostart() { if (process.platform === 'win32' || process.platform
 
 /* ---------- IPC ---------- */
 ipcMain.on('open-app', (_e, a) => { if (a && typeof a === 'object') openApp(a); });
+ipcMain.handle('running', () => running());
+ipcMain.on('close-app', (_e, id, fresh) => { if (typeof id === 'string') closeApp(id, !!fresh); });
+ipcMain.on('forget-place', (_e, id) => { if (typeof id === 'string') forget(id); });
+ipcMain.handle('saved-places', () => Object.keys(urls()));
 ipcMain.on('go-home', () => goHome());
 ipcMain.on('game-mode', (_e, on) => { pad.game = !!on; pad.last = ''; });
 ipcMain.on('state', (_e, s) => { lastState = s || {}; pushState(); });
@@ -528,7 +649,7 @@ app.whenReady().then(async () => {
   app.userAgentFallback = app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ overhead\/\S+/i, '');
   if (store.get('firstRun')) { store.set('firstRun', false); applyAutostart(); }
   createMain(); createOverlay(); buildTray();
-  server = createServer({ root: path.join(__dirname, 'remote') + path.sep, store, onMessage: onPhone, onClients: n => { phones = n; sendUI('phones', n); } });
+  server = createServer({ root: path.join(__dirname, 'remote') + path.sep, store, onMessage: onPhone, onApi, onClients: n => { phones = n; sendUI('phones', n); if (n) pollNow(); } });
   const port = await server.start(store.get('port'));
   log('phone remote on', server.info().url, 'code', server.info().code, 'port', port);
   if (port) startBeacon(port);
