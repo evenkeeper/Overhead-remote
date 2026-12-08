@@ -13,7 +13,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Signing key
         env:
           KEYSTORE: ${{ secrets.OVERHEAD_KEYSTORE }}
@@ -24,6 +23,10 @@ jobs:
             keytool -genkeypair -keystore app/overhead-remote.jks -storetype PKCS12 -storepass overhead-remote -keypass overhead-remote \
               -alias overhead -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Overhead remote"
           fi
+      - name: Android tools
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build the APK
         env:
           OVERHEAD_KEY_PASSWORD: ${{ secrets.OVERHEAD_KEY_PASSWORD }}
