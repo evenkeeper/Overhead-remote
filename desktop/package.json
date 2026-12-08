@@ -1,0 +1,20 @@
+{
+  "name": "overhead",
+  "productName": "Overhead",
+  "version": "1.1.1",
+  "description": "A TV home screen for a laptop and a ceiling projector",
+  "main": "main.js",
+  "scripts": { "start": "electron ." },
+  "author": "Overhead",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "koffi": "^3.4.1",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "@electron/packager": "^20.3.1"
+  }
+}

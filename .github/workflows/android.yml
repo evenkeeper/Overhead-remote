@@ -1,0 +1,60 @@
+name: Phone app
+
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Signing key
+        env:
+          SEED: ${{ secrets.OVERHEAD_KEY_SEED }}
+        run: |
+          if [ -n "$SEED" ]; then
+            pip install --quiet pycryptodome cryptography
+            python3 tools/makekey.py "$SEED" app/overhead-remote.p12 overhead-remote
+            echo "OVERHEAD_STABLE_KEY=1" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore app/overhead-remote.p12 -storetype PKCS12 -storepass overhead-remote -keypass overhead-remote \
+              -alias overhead -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Overhead remote"
+          fi
+      - name: Android tools
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Overhead-remote.apk
+          echo "{\"versionCode\": $((100 + GITHUB_RUN_NUMBER)), \"versionName\": \"1.2.$GITHUB_RUN_NUMBER\", \"stable\": ${OVERHEAD_STABLE_KEY:-0}}" > version.json
+          cat version.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Overhead-remote
+          path: android/Overhead-remote.apk
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest Overhead-remote.apk version.json --title "Overhead remote for Android" --notes "Open this page on your phone and tap Overhead-remote.apk to install. The app updates itself after that." --latest=false

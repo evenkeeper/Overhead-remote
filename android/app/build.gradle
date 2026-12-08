@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Every GitHub build gets a higher number, so the app can tell when a newer one exists.
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+
+android {
+    namespace 'com.overhead.remote'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.overhead.remote'
+        minSdk 24
+        targetSdk 35
+        versionCode 100 + run
+        versionName "1.2.${run}"
+        // True only when the build was signed with the fixed key from the OVERHEAD_KEY_SEED secret,
+        // which is what lets a new version install over the old one.
+        buildConfigField 'boolean', 'STABLE_KEY', (System.getenv('OVERHEAD_STABLE_KEY') == '1') ? 'true' : 'false'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // The signing key is never stored in this repo. The build makes it from the OVERHEAD_KEY_SEED
+    // secret (the same key every time), or makes a throwaway key when that secret isn't set.
+    def keyFile = file('overhead-remote.p12')
+    signingConfigs {
+        overhead {
+            storeFile keyFile
+            storeType 'pkcs12'
+            storePassword 'overhead-remote'
+            keyAlias 'overhead'
+            keyPassword 'overhead-remote'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile.exists()) signingConfig signingConfigs.overhead
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

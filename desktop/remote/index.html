@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08080d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Overhead">
+<title>Overhead remote</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="fonts/manrope.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#08080d;color:#f4f5fb;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{display:flex;flex-direction:column;min-height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:root{--mute:rgba(232,235,248,.58);--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.065);--acc:#8b7cf6;--spring:cubic-bezier(.22,1,.36,1);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+input,textarea{font:inherit;color:inherit}
+svg{display:block}
+.glass{background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + var(--st)) 20px 6px}
+.brand{font-weight:700;font-size:17px;letter-spacing:.02em}
+.now{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);font-weight:600;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now i{width:8px;height:8px;border-radius:4px;background:#f5b342;flex:none;transition:background .3s}
+.now.on i{background:#4ade80;box-shadow:0 0 10px #4ade80aa}
+main{flex:1;position:relative;overflow:hidden}
+.pane{position:absolute;inset:0;overflow-y:auto;padding:8px 20px calc(110px + var(--sb));opacity:0;pointer-events:none;transform:translate3d(0,10px,0);transition:opacity .25s,transform .35s var(--spring);-webkit-overflow-scrolling:touch}
+.pane.on{opacity:1;pointer-events:auto;transform:none}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + var(--sb));display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(24,24,34,.78);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08),0 20px 40px -10px rgba(0,0,0,.7);z-index:5}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--mute);transition:background .25s,color .25s}
+nav button svg{width:22px;height:22px}
+nav button.on{background:rgba(255,255,255,.12);color:#fff}
+/* remote */
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.pill{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:18px;font-weight:600;font-size:15px;transition:transform .15s,background .2s}
+.pill svg{width:21px;height:21px}
+.pill:active,.pill.hit{transform:scale(.95);background:rgba(255,255,255,.14)}
+.pill.on{background:rgba(139,124,246,.35);box-shadow:inset 0 0 0 1px rgba(170,160,255,.45)}
+.dwrap{display:flex;justify-content:center;margin:22px 0 18px}
+.dpad{position:relative;width:min(86vw,340px);aspect-ratio:1;border-radius:50%;touch-action:none}
+.dpad .ring{position:absolute;inset:0;border-radius:50%}
+.arr{position:absolute;display:grid;place-items:center;color:rgba(255,255,255,.85);transition:background .15s}
+.arr svg{width:30px;height:30px;pointer-events:none}
+.arr.u{left:28%;right:28%;top:0;height:33%;border-radius:50% 50% 14px 14px/60% 60% 14px 14px}
+.arr.d{left:28%;right:28%;bottom:0;height:33%;border-radius:14px 14px 50% 50%/14px 14px 60% 60%}
+.arr.l{top:28%;bottom:28%;left:0;width:33%;border-radius:50% 14px 14px 50%/50% 14px 14px 50%}
+.arr.r{top:28%;bottom:28%;right:0;width:33%;border-radius:14px 50% 50% 14px/14px 50% 50% 14px}
+.arr.hit{background:rgba(255,255,255,.13)}
+.ok{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;letter-spacing:.04em;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.14),0 14px 30px -10px rgba(0,0,0,.8);transition:transform .15s}
+.ok.hit{transform:translate(-50%,-50%) scale(.92);background:rgba(139,124,246,.55)}
+.gap{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:72px;border-radius:20px;font-size:12px;font-weight:600;color:var(--mute);transition:transform .15s,background .2s}
+.sq svg{width:24px;height:24px;color:#fff}
+.sq:active,.sq.hit{transform:scale(.94);background:rgba(255,255,255,.14)}
+.sq.on{background:rgba(139,124,246,.32);color:#fff}
+.card{border-radius:22px;padding:16px 18px;margin-top:14px}
+.card h4{margin:0 0 12px;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.02em;display:flex;justify-content:space-between}
+.card h4 b{color:#fff;font-weight:700}
+.slider{position:relative;height:56px;border-radius:18px;background:rgba(255,255,255,.07);overflow:hidden;touch-action:none}
+.slider .f{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,rgba(139,124,246,.55),rgba(185,175,255,.85));border-radius:18px 0 0 18px}
+.slider .k{position:absolute;top:50%;width:6px;height:28px;margin:-14px 0 0 -12px;border-radius:3px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.6)}
+.slider .ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:42px;padding:0 16px;border-radius:21px;font-size:14px;font-weight:600;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s,background .2s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:rgba(139,124,246,.4);box-shadow:inset 0 0 0 1px rgba(180,170,255,.5)}
+.chip.warn{background:rgba(248,113,113,.18)}
+/* touchpad */
+.tpad{height:min(58vh,460px);border-radius:28px;margin-top:6px;position:relative;touch-action:none;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;line-height:1.6;padding:20px}
+.tpad .dot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.18);pointer-events:none;opacity:0;transition:opacity .2s}
+.clicks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+/* type */
+textarea,.inp{width:100%;border:0;outline:0;border-radius:18px;padding:15px 16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:17px;resize:none;user-select:text;-webkit-user-select:text}
+textarea:focus,.inp:focus{box-shadow:inset 0 0 0 1.5px rgba(170,160,255,.7)}
+.hint{font-size:13px;color:var(--mute);line-height:1.5;margin:10px 2px 0}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btns .pill{flex:1}
+.pri{background:linear-gradient(160deg,#9d8ff8,#6d5ce8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.msg{font-size:13.5px;margin-top:8px;min-height:18px;color:#a7f3c4}
+.msg.bad{color:#fca5a5}
+details.card summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;cursor:pointer}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary span{font-size:12.5px;color:var(--mute);font-weight:600}
+details.card[open] summary{margin-bottom:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{font-size:13px;color:var(--mute);margin:14px 2px 8px;font-weight:600}
+/* claude */
+#cBtn{position:fixed;right:20px;bottom:calc(96px + var(--sb));width:60px;height:60px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(160deg,#9d8ff8,#5b4bd6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 30px -8px rgba(91,75,214,.8);z-index:6;transition:transform .2s var(--spring)}
+#cBtn:active{transform:scale(.92)}
+#cBtn svg{width:28px;height:28px}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{border-radius:28px 28px 0 0;padding:20px 20px calc(20px + var(--sb));background:rgba(22,22,32,.96);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transform:translate3d(0,30px,0);transition:transform .4s var(--spring);max-height:88vh;overflow-y:auto}
+.sheet.on .in{transform:none}
+.sheet h3{margin:0 0 4px;font-size:20px}
+.ans{font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.5;margin:14px 0 4px;min-height:0;color:#fbf7f0}
+.ans:empty{display:none}
+.qq{font-size:13.5px;color:var(--mute)}
+/* pair */
+#pair{position:fixed;inset:0;z-index:30;background:#08080d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;transition:opacity .4s}
+#pair.gone{opacity:0;pointer-events:none}
+#pair h1{font-size:28px;margin:0 0 8px;font-weight:700}
+#pair p{color:var(--mute);margin:0 0 28px;line-height:1.55;font-size:15px;max-width:320px}
+.digits{display:flex;gap:12px}
+.digits span{width:58px;height:70px;border-radius:18px;display:grid;place-items:center;font-size:32px;font-weight:700;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:box-shadow .2s}
+.digits span.cur{box-shadow:inset 0 0 0 2px #a99cff}
+.digits.bad span{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#code{position:absolute;opacity:0;width:1px;height:1px}
+.kpad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;margin-top:30px}
+.kpad button{height:62px;border-radius:20px;font-size:24px;font-weight:600;background:rgba(255,255,255,.07)}
+.kpad button:active{background:rgba(255,255,255,.18)}
+#pairMsg{min-height:22px;margin-top:16px;font-size:14px;color:#fca5a5}
+#banner{position:fixed;left:50%;top:calc(10px + var(--st));transform:translate(-50%,-80px);padding:10px 18px;border-radius:20px;background:rgba(40,30,20,.92);font-size:13.5px;font-weight:600;z-index:25;transition:transform .4s var(--spring);white-space:nowrap}
+#banner.on{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(150px + var(--sb));transform:translate(-50%,20px);padding:11px 18px;border-radius:18px;background:rgba(30,30,42,.95);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s,transform .35s var(--spring);z-index:26;max-width:88vw;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* gamepad, held sideways */
+#gp{position:fixed;inset:0;z-index:28;background:#08080d;display:none;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#gp.on{display:block}
+#gp .bgp{position:absolute;inset:0;background:radial-gradient(60% 80% at 15% 50%,rgba(76,63,176,.35),transparent),radial-gradient(60% 80% at 85% 50%,rgba(219,39,119,.22),transparent)}
+#gpTop{position:absolute;left:0;right:0;top:calc(10px + var(--st));display:flex;align-items:center;justify-content:center;gap:10px;z-index:2}
+#gpTop .sm{height:40px;min-width:54px;padding:0 14px;border-radius:20px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#gpTop .sm.hit{background:rgba(255,255,255,.28)}
+#gpX{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(10px + var(--st));width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:rgba(255,255,255,.08);z-index:3}
+#gpNow{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));top:calc(22px + var(--st));font-size:12.5px;color:var(--mute);font-weight:600;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gdp{position:absolute;left:calc(7vw + env(safe-area-inset-left,0px));top:50%;width:min(58vh,46vw);aspect-ratio:1;transform:translateY(-42%);border-radius:50%;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#gdp i{position:absolute;background:rgba(255,255,255,.1);border-radius:14px;transition:background .08s}
+#gdp i.v{left:35%;width:30%;top:8%;height:84%}#gdp i.h{top:35%;height:30%;left:8%;width:84%}
+#gdp b{position:absolute;width:30%;height:30%;display:grid;place-items:center;color:rgba(255,255,255,.75);font-size:22px;transition:color .08s}
+#gdp b.on{color:#fff;text-shadow:0 0 14px #a99cff}
+#gdp .u{left:35%;top:8%}#gdp .d{left:35%;bottom:8%}#gdp .l{top:35%;left:8%}#gdp .r{top:35%;right:8%}
+#gab{position:absolute;right:calc(7vw + env(safe-area-inset-right,0px));top:50%;width:min(60vh,44vw);aspect-ratio:1;transform:translateY(-42%)}
+#gab [data-gb]{position:absolute;width:34%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -8px rgba(0,0,0,.8);transition:transform .08s,filter .08s}
+#gab [data-gb].on{transform:scale(.9);filter:brightness(1.35)}
+#gab .ya{left:33%;top:0;background:linear-gradient(160deg,#facc15,#ca8a04)}#gab .xa{left:0;top:33%;background:linear-gradient(160deg,#60a5fa,#1d4ed8)}
+#gab .ba{right:0;top:33%;background:linear-gradient(160deg,#f87171,#b91c1c)}#gab .aa{left:33%;bottom:0;background:linear-gradient(160deg,#4ade80,#15803d)}
+#gpTurn{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:#08080d;z-index:4}
+#gpTurn b{font-size:22px}#gpTurn span{color:var(--mute);font-size:15px;line-height:1.5;max-width:300px}
+@media (orientation:portrait){#gp.web #gpTurn{display:flex}}
+</style>
+</head>
+<body>
+<div class="bg"><i style="width:70vw;height:70vw;left:-20vw;top:-10vw;background:#4c3fb0"></i><i style="width:60vw;height:60vw;right:-25vw;top:40vh;background:#173a7a"></i><i style="width:50vw;height:50vw;left:10vw;bottom:-20vw;background:#5b2448;opacity:.35"></i></div>
+<header><div class="brand">Overhead</div><div class="now" id="now"><i></i><span id="nowT">Connecting</span></div></header>
+<main>
+<!-- REMOTE -->
+<section class="pane on" id="p-remote">
+  <div class="top3">
+    <button class="pill glass" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Back</button>
+    <button class="pill glass" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7 M5 10v10h14V10"/></svg>Home</button>
+    <button class="pill glass" data-k="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search</button>
+  </div>
+  <div class="dwrap"><div class="dpad" id="dpad">
+    <div class="ring glass"></div>
+    <div class="gap"></div>
+    <div class="arr u" data-d="up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>
+    <div class="arr d" data-d="down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+    <div class="arr l" data-d="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></div>
+    <div class="arr r" data-d="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    <div class="ok" data-d="ok">OK</div>
+  </div></div>
+  <div class="row4">
+    <button class="sq glass" data-media="PLAY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Play</button>
+    <button class="sq glass" id="mBtn" data-k="music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Lo-fi</button>
+    <button class="sq glass" data-k="sleepmode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z"/></svg>Sleep</button>
+    <button class="sq glass" data-k="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </div>
+  <div class="card glass"><h4><span>Laptop volume</span><b id="volT">–</b></h4>
+    <div class="slider" id="vol"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
+  </div>
+  <div class="card glass"><h4><span>Quick</span></h4>
+    <div class="chips"><button class="chip" id="dndC" data-x="dnd">Do not disturb</button><button class="chip" data-x="moodsheet">Window mood</button><button class="chip" data-k="skynow">Tonight&rsquo;s sky</button><button class="chip" data-x="link">Send a link</button></div>
+  </div>
+</section>
+
+<!-- TOUCHPAD -->
+<section class="pane" id="p-pad">
+  <div class="tpad glass" id="tpad"><div>Move one finger to move the pointer.<br>Tap to click. Two fingers to scroll.<br>Two-finger tap is a right click.</div><i class="dot" id="tdot"></i></div>
+  <div class="clicks"><button class="pill glass" data-click="left">Click</button><button class="pill glass" data-click="right">Right click</button></div>
+  <div class="row4" style="margin-top:10px">
+    <button class="sq glass" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Back</button>
+    <button class="sq glass" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7 M5 10v10h14V10"/></svg>Home</button>
+    <button class="sq glass" data-k="space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11v3h16v-3"/></svg>Space</button>
+    <button class="sq glass" data-media="PLAY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Play</button>
+  </div>
+</section>
+
+<!-- TYPE -->
+<section class="pane" id="p-type">
+  <textarea id="txt" rows="3" placeholder="Type, or tap the microphone on your keyboard to talk" autocomplete="off" autocorrect="on" spellcheck="false"></textarea>
+  <div class="btns"><button class="pill pri" id="sendT">Send to the wall</button></div>
+  <div class="btns"><button class="pill glass" id="bk">Delete a letter</button><button class="pill glass" id="ent">Enter</button></div>
+  <p class="hint">On the home screen, what you send goes into Search, then press Enter to search YouTube. Inside an app, it types into the box that&rsquo;s selected.</p>
+</section>
+
+<!-- MORE -->
+<section class="pane" id="p-more">
+  <div class="card glass"><h4><span>Sleep timer</span><b id="slT"></b></h4>
+    <div class="chips"><button class="chip" data-sleep="10">10 min</button><button class="chip" data-sleep="15">15 min</button><button class="chip" data-sleep="30">30 min</button><button class="chip" data-sleep="60">1 hour</button><button class="chip warn" data-sleep="0">Cancel</button></div>
+    <p class="hint">Works over Netflix and YouTube too. The sound fades out, then everything stops.</p>
+  </div>
+  <div class="card glass"><h4><span>Window mood</span><b id="moodT"></b></h4>
+    <div class="chips" id="moods"></div>
+    <div class="lbl">Hold it for</div>
+    <div class="chips" id="durs"></div>
+    <div class="chips" style="margin-top:12px"><button class="chip" data-x="window">Show it full screen now</button></div>
+  </div>
+  <div class="card glass"><h4><span>Lo-fi radio</span><b id="mvT"></b></h4>
+    <div class="chips" style="margin-bottom:12px"><button class="chip" id="mOn" data-x="music">Play</button></div>
+    <div class="slider" id="mvol"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div>
+  </div>
+  <div class="card glass"><h4><span>Media</span></h4>
+    <div class="row4" style="grid-template-columns:repeat(3,1fr)">
+      <button class="sq" data-media="PREV"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6z M9.5 12L18 18V6z"/></svg>Previous</button>
+      <button class="sq" data-media="PLAY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6z M14 5h4v14h-4z"/></svg>Play or pause</button>
+      <button class="sq" data-media="NEXT"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2z M6 18l8.5-6L6 6z"/></svg>Next</button>
+    </div>
+  </div>
+  <div class="card glass"><h4><span>Laptop screen brightness</span><b id="brT">–</b></h4>
+    <div class="slider" id="bright"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2"/></svg></div>
+    <div class="chips" style="margin-top:12px"><button class="chip" data-x="screenoff">Turn the picture off</button></div>
+    <p class="hint">Picture off stops the signal to the projector. Any button on the controller or this remote brings it back.</p>
+  </div>
+  <div class="card glass"><h4><span>Alarm</span><b id="alT"></b></h4>
+    <div class="two"><input class="inp" type="time" id="alTime" value="07:00"><button class="pill pri" id="alSet">Set alarm</button></div>
+    <p class="hint">A one-time alarm. Repeating alarms and your timetable are in Settings on the wall.</p>
+  </div>
+  <div class="lbl" style="margin-top:22px">Connect</div>
+  <details class="card glass"><summary>Google Calendar<span id="calS">Not connected</span></summary>
+    <input class="inp" id="calIn" placeholder="Paste the secret address in iCal format" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="btns"><button class="pill pri" id="calGo">Connect</button></div>
+    <div class="msg" id="calMsg"></div>
+    <p class="hint">On a computer, open Google Calendar, then Settings, then your calendar under &ldquo;Settings for my calendars&rdquo;. Copy &ldquo;Secret address in iCal format&rdquo; and paste it here.</p>
+  </details>
+  <details class="card glass"><summary>Claude<span id="clS">Not connected</span></summary>
+    <input class="inp" id="keyIn" placeholder="Paste your API key" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="btns"><button class="pill pri" id="keyGo">Connect</button></div>
+    <div class="msg" id="keyMsg"></div>
+    <p class="hint">Make a key at console.anthropic.com under API keys. The API is billed separately from a Claude subscription. The key is stored encrypted on the laptop, never on this phone.</p>
+  </details>
+  <details class="card glass"><summary>Games app<span>RetroArch or ES-DE</span></summary>
+    <input class="inp" id="gmIn" placeholder="C:\RetroArch-Win64\retroarch.exe" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="btns"><button class="pill pri" id="gmGo">Save</button></div>
+    <div class="msg" id="gmMsg"></div>
+    <p class="hint">Only needed if Overhead can&rsquo;t find it by itself. Right-click the program on the laptop, choose &ldquo;Copy as path&rdquo;, and paste it here.</p>
+  </details>
+  <div class="card glass" id="appCard" hidden><h4><span>This app</span></h4>
+    <div class="chips"><button class="chip" id="vkC" data-x="volkeys">Volume buttons control the laptop</button><button class="chip" data-x="relink">Find the laptop again</button></div>
+    <p class="hint">With the volume buttons on, the side buttons of your phone change the laptop&rsquo;s volume while this app is open.</p>
+  </div>
+  <div class="chips" style="margin-top:18px"><button class="chip warn" data-x="unpair">Unpair this phone</button></div>
+</section>
+</main>
+
+<button id="cBtn" aria-label="Ask Claude"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H10l-5 4z M14.5 7.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/></svg></button>
+
+<nav>
+  <button class="on" data-tab="remote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>Remote</button>
+  <button data-tab="pad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z M4 15h16 M12 15v5"/></svg>Touchpad</button>
+  <button data-tab="type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M8 14h8"/></svg>Type</button>
+  <button data-tab="pad2" id="gpTab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z M7 10v4 M5 12h4 M15 11h.01 M18 13h.01"/></svg>Gamepad</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg>More</button>
+</nav>
+
+<div class="sheet" id="sClaude"><div class="in">
+  <h3>Ask Claude</h3><div class="qq" id="cSub">Ask anything, or tell it what to do on the wall.</div>
+  <div class="qq" id="cQ" style="margin-top:12px"></div>
+  <div class="ans" id="cA"></div>
+  <textarea id="cIn" rows="2" style="margin-top:12px" placeholder="Put on lo-fi and set sunset for an hour" autocomplete="off"></textarea>
+  <div class="chips" style="margin-top:10px" id="cSug"><button class="chip">When is the next prayer?</button><button class="chip">What do I have tomorrow?</button><button class="chip">Sleep in 20 minutes</button><button class="chip">Play lo-fi on YouTube</button></div>
+  <div class="btns"><button class="pill glass" data-close>Close</button><button class="pill pri" id="cGo">Ask</button></div>
+  <p class="hint">Tip: tap the microphone on your keyboard to talk instead of typing.</p>
+</div></div>
+
+<div class="sheet" id="sLink"><div class="in">
+  <h3>Send a link to the wall</h3><div class="qq">YouTube, Netflix, Spotify or any web page.</div>
+  <input class="inp" id="lIn" type="url" style="margin-top:14px" placeholder="Paste a link" autocomplete="off" autocapitalize="off">
+  <div class="msg bad" id="lMsg"></div>
+  <div class="btns"><button class="pill glass" data-close>Close</button><button class="pill pri" id="lGo">Open on the wall</button></div>
+</div></div>
+
+<div id="pair">
+  <h1>Pair with the wall</h1>
+  <p>Enter the 4-digit code shown on the wall, under Settings, then Phone remote.</p>
+  <div class="digits" id="digits"><span class="cur"></span><span></span><span></span><span></span></div>
+  <div id="pairMsg"></div>
+  <div class="kpad" id="kpad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button></button><button>0</button><button data-del>&#9003;</button></div>
+</div>
+<div id="gp"><div class="bgp"></div>
+  <button id="gpX" aria-label="Close the gamepad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+  <div id="gpTop"><span class="sm" data-gb="select">View</span><span class="sm" data-k="home">Home</span><span class="sm" data-gb="start">Menu</span></div>
+  <div id="gpNow"></div>
+  <div id="gdp"><i class="v"></i><i class="h"></i><b class="u">&#9650;</b><b class="d">&#9660;</b><b class="l">&#9664;</b><b class="r">&#9654;</b></div>
+  <div id="gab"><span class="ya" data-gb="y">Y</span><span class="xa" data-gb="x">X</span><span class="ba" data-gb="b">B</span><span class="aa" data-gb="a">A</span></div>
+  <div id="gpTurn"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#a99cff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h6v14H7z M17 9a6 6 0 0 1 3 5 M20 14l1-3 M20 14l-3-1"/></svg><b>Turn your phone sideways</b><span>The gamepad works best held like a controller, with both thumbs.</span></div>
+</div>
+<div id="banner">Reconnecting to the laptop</div>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const APPB = window.OverheadApp || null;
+const buzz = (ms = 8) => { try { if (APPB) APPB.vibrate(Array.isArray(ms) ? ms[0] : ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+let ws = null, ready = false, retry = 0, retryT = null, state = {}, code = '';
+
+/* ---------- connection ---------- */
+function connect() {
+  clearTimeout(retryT);
+  try { if (ws) { ws.onclose = null; ws.close(); } } catch (e) {}
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => { retry = 0; const tok = LS.get('oh-token'); const h = location.hash.match(/pair=(\d{4})/); if (h) { history.replaceState(null, '', location.pathname); send({t: 'pair', code: h[1]}); } else send({t: 'hello', token: tok || ''}); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
+  ws.onclose = () => { ready = false; $('#banner').classList.add('on'); setNow('Not connected', false); retryT = setTimeout(connect, Math.min(5000, 600 * ++retry)); };
+  ws.onerror = () => {};
+}
+function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+function cmd(o) { if (!ready) { toast('Not connected to the laptop yet'); return false; } return send(o); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) { retry = 0; connect(); } });
+addEventListener('pageshow', () => { if (!ws || ws.readyState > 1) connect(); });
+
+function onMsg(m) {
+  if (m.t === 'paired') { LS.set('oh-token', m.token); ready = true; $('#pair').classList.add('gone'); $('#banner').classList.remove('on'); setNow('Connected', true); return; }
+  if (m.t === 'needcode') { ready = false; $('#banner').classList.remove('on'); showPair(m.wrong); return; }
+  if (m.t === 'state') { state = m; render(); return; }
+  if (m.t === 'levels') { if (m.vol != null) setSlider(sliders.vol, m.vol); if (m.bright != null) setSlider(sliders.bright, m.bright); return; }
+  if (m.t === 'answer') { if (m.q) $('#cQ').textContent = '\u201c' + m.q + '\u201d'; typeAnswer(m.say || ''); return; }
+  if (m.t === 'cfgok') { const box = {calendarUrl: '#calMsg', claudeKey: '#keyMsg', retroPath: '#gmMsg'}[m.k]; if (box) { $(box).textContent = m.msg || ''; $(box).classList.toggle('bad', !m.ok); } if (m.ok) buzz(20); return; }
+}
+
+/* ---------- pairing ---------- */
+function showPair(wrong) {
+  $('#pair').classList.remove('gone'); code = ''; drawCode();
+  if (wrong) { $('#pairMsg').textContent = 'That code didn\u2019t match. Check the wall and try again.'; const d = $('#digits'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); buzz([30, 40, 30]); }
+}
+function drawCode() { $$('#digits span').forEach((s, i) => { s.textContent = code[i] || ''; s.classList.toggle('cur', i === code.length); }); }
+$('#kpad').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; buzz(6);
+  if (b.hasAttribute('data-del')) code = code.slice(0, -1); else if (b.textContent && code.length < 4) code += b.textContent;
+  $('#pairMsg').textContent = ''; drawCode();
+  if (code.length === 4) { send({t: 'pair', code}); setTimeout(() => { code = ''; drawCode(); }, 500); }
+});
+
+/* ---------- status ---------- */
+function setNow(t, on) { $('#nowT').textContent = t; $('#now').classList.toggle('on', !!on); }
+const VIEW = {home: 'Home', folder: 'Home', search: 'Search', settings: 'Settings', sleep: 'Sleep', saver: 'Screensaver', wake: 'Alarm', bed: 'Bedtime', mood: 'Window mood', skyv: 'Tonight\u2019s sky', orbv: 'Solar system', launch: 'Opening an app'};
+function render() {
+  const s = state;
+  let t = s.title ? 'Watching ' + s.title : VIEW[s.view] || 'Connected';
+  if (s.sleeping) t = `Sleep in ${s.sleeping} min` + (s.title ? ' \u00b7 ' + s.title : '');
+  setNow(t, true); $('#gpNow').textContent = t;
+  $('#mBtn').classList.toggle('on', !!s.music); $('#mOn').classList.toggle('on', !!s.music); $('#mOn').textContent = s.music ? 'Playing. Tap to stop' : 'Play';
+  $('#dndC').classList.toggle('on', !!s.dnd);
+  $('#slT').textContent = s.sleeping ? s.sleeping + ' min left' : '';
+  $('#moodT').textContent = s.moodText || '';
+  $$('#moods .chip').forEach(c => c.classList.toggle('on', c.dataset.m === s.mood));
+  if (s.vol != null && !sliders.mvol.drag) setSlider(sliders.mvol, s.vol, true);
+  $('#alT').textContent = s.alarm || '';
+  $('#calS').textContent = s.calendar ? 'Connected' : 'Not connected';
+  $('#clS').textContent = s.claude ? 'Connected' : 'Not connected';
+  $('#cSub').textContent = s.claude ? 'Ask anything, or tell it what to do on the wall.' : 'Connect Claude first, under More.';
+}
+
+/* ---------- tabs ---------- */
+$$('nav button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'pad2') { gpOpen(); return; }
+  buzz(5); $$('nav button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab));
+  if (b.dataset.tab === 'more' || b.dataset.tab === 'remote') send({t: 'levels?'});
+}));
+
+/* ---------- buttons ---------- */
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-k]'), md = e.target.closest('[data-media]'), x = e.target.closest('[data-x]'), sl = e.target.closest('[data-sleep]'), cl = e.target.closest('[data-click]');
+  if (k) { buzz(); hit(k); return cmd({t: 'key', k: k.dataset.k}); }
+  if (md) { buzz(); hit(md); return cmd({t: 'media', a: md.dataset.media}); }
+  if (cl) { buzz(12); return cmd({t: 'click', b: cl.dataset.click}); }
+  if (sl) { buzz(); const n = +sl.dataset.sleep; cmd(n ? {t: 'sleep', min: n} : {t: 'sleep', cancel: true}); return toast(n ? `Sleep in ${n} minutes` : 'Sleep timer off'); }
+  if (x) {
+    buzz(); const a = x.dataset.x;
+    if (a === 'dnd') return cmd({t: 'dnd'});
+    if (a === 'music') return cmd({t: 'music'});
+    if (a === 'screenoff') { cmd({t: 'screenoff'}); return toast('Picture off. Press any button to bring it back.'); }
+    if (a === 'link') return openSheet('#sLink', '#lIn');
+    if (a === 'window') { cmd({t: 'window'}); return toast('City window, full screen'); }
+    if (a === 'moodsheet') { $('nav button[data-tab="more"]').click(); setTimeout(() => $('#moods').scrollIntoView({behavior: 'smooth', block: 'center'}), 80); return; }
+    if (a === 'volkeys' && APPB) { const on = !APPB.volumeKeys(); APPB.setVolumeKeys(on); $('#vkC').classList.toggle('on', on); return toast(on ? 'Volume buttons now control the laptop' : 'Volume buttons control the phone again'); }
+    if (a === 'relink' && APPB) { APPB.forget(); return; }
+    if (a === 'unpair') { if (confirm('Unpair this phone? You will need the code from the wall again.')) { LS.set('oh-token', null); location.reload(); } return; }
+  }
+});
+function hit(el) { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 140); }
+
+/* ---------- d-pad with repeat and a dead ring around OK ---------- */
+{
+  const pad = $('#dpad'); let held = null, rep = null, start = null;
+  const zone = (x, y) => {
+    const r = pad.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), R = r.width / 2;
+    if (d <= R * .15) return 'ok';
+    if (d < R * .26 || d > R * 1.02) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  };
+  const el = z => z === 'ok' ? pad.querySelector('.ok') : pad.querySelector(`[data-d="${z}"]`);
+  const stop = () => { clearTimeout(rep); clearInterval(rep); rep = null; if (held) el(held).classList.remove('hit'); held = null; };
+  pad.addEventListener('pointerdown', e => {
+    e.preventDefault(); const z = zone(e.clientX, e.clientY); if (!z) return;
+    stop(); held = z; start = Date.now(); el(z).classList.add('hit'); buzz(z === 'ok' ? 14 : 8);
+    cmd({t: 'key', k: z});
+    if (z !== 'ok') rep = setTimeout(() => { rep = setInterval(() => { if (held) { cmd({t: 'key', k: held}); buzz(4); } }, 115); }, 420);
+    try { pad.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  pad.addEventListener('pointerup', stop); pad.addEventListener('pointercancel', stop); pad.addEventListener('lostpointercapture', stop);
+  pad.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+/* ---------- draggable sliders ---------- */
+const sliders = {};
+function makeSlider(id, onChange, min = 0) {
+  const el = $('#' + id), s = {el, v: 50, drag: false, last: 0, min};
+  const set = (clientX, final) => {
+    const r = el.getBoundingClientRect(); let v = Math.round((clientX - r.left) / r.width * 100); v = Math.max(min, Math.min(100, v));
+    if (v === s.v && !final) return; setSlider(s, v);
+    const now = Date.now(); if (final || now - s.last > 70) { s.last = now; onChange(v); }
+    if (v % 10 === 0) buzz(3);
+  };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); s.drag = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} set(e.clientX); });
+  el.addEventListener('pointermove', e => { if (s.drag) set(e.clientX); });
+  const end = e => { if (!s.drag) return; s.drag = false; set(e.clientX, true); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', () => s.drag = false);
+  sliders[id] = s; setSlider(s, 50, true); return s;
+}
+function setSlider(s, v, quiet) {
+  if (!s || (s.drag && quiet)) return; s.v = v;
+  s.el.querySelector('.f').style.width = v + '%'; s.el.querySelector('.k').style.left = `calc(${v}% + 6px)`;
+  const lab = {vol: '#volT', bright: '#brT', mvol: '#mvT'}[s.el.id]; if (lab) $(lab).textContent = v + '%';
+}
+makeSlider('vol', v => cmd({t: 'vol', v}));
+makeSlider('bright', v => cmd({t: 'bright', v}), 5);
+makeSlider('mvol', v => cmd({t: 'music', vol: v}));
+
+/* ---------- touchpad ---------- */
+{
+  const tp = $('#tpad'), dot = $('#tdot'), pts = new Map();
+  let moved = 0, t0 = 0, maxP = 0, acc = {x: 0, y: 0, s: 0}, flushT = null, lastTap = 0;
+  const flush = () => { flushT = null; if (acc.x || acc.y) { send({t: 'mouse', dx: Math.round(acc.x), dy: Math.round(acc.y)}); acc.x = acc.y = 0; } if (acc.s) { send({t: 'scroll', dy: Math.round(acc.s)}); acc.s = 0; } };
+  const queue = () => { if (!flushT) flushT = setTimeout(flush, 16); };
+  tp.addEventListener('pointerdown', e => {
+    e.preventDefault(); try { tp.setPointerCapture(e.pointerId); } catch (x) {}
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if (pts.size === 1) { moved = 0; t0 = Date.now(); maxP = 1; } else maxP = Math.max(maxP, pts.size);
+    const r = tp.getBoundingClientRect(); dot.style.left = e.clientX - r.left + 'px'; dot.style.top = e.clientY - r.top + 'px'; dot.style.opacity = 1;
+  });
+  tp.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    const r = tp.getBoundingClientRect(); dot.style.left = e.clientX - r.left + 'px'; dot.style.top = e.clientY - r.top + 'px';
+    if (!ready) return;
+    if (pts.size >= 2) { acc.s += dy / pts.size * 1.4; }
+    else { const sp = Math.hypot(dx, dy), k = 1 + Math.min(2.2, sp / 9); acc.x += dx * k; acc.y += dy * k; }
+    queue();
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if (pts.size) return; dot.style.opacity = 0;
+    if (moved < 10 && Date.now() - t0 < 280) { const now = Date.now(); buzz(10); cmd({t: 'click', b: maxP >= 2 ? 'right' : 'left'}); if (maxP < 2 && now - lastTap < 320) cmd({t: 'click', b: 'left'}); lastTap = now; }
+  };
+  tp.addEventListener('pointerup', up); tp.addEventListener('pointercancel', up);
+}
+
+/* ---------- typing ---------- */
+$('#sendT').addEventListener('click', () => { const v = $('#txt').value; if (!v) return toast('Type something first'); if (cmd({t: 'text', s: v})) { buzz(); $('#txt').value = ''; toast('Sent'); } });
+$('#bk').addEventListener('click', () => { buzz(); cmd({t: 'bksp'}); });
+$('#ent').addEventListener('click', () => { buzz(); cmd({t: 'enter'}); });
+$('#txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const v = $('#txt').value; if (v) { cmd({t: 'text', s: v}); $('#txt').value = ''; } cmd({t: 'enter'}); } });
+
+/* ---------- mood ---------- */
+const MOODS = ['Live', 'Dawn', 'Day', 'Sunset', 'Night'], DURS = [['30 min', 30], ['1 hour', 60], ['2 hours', 120], ['Until I change it', 0]];
+let dur = 60;
+$('#moods').innerHTML = MOODS.map(m => `<button class="chip" data-m="${m}">${m === 'Live' ? 'Follow the sun' : m}</button>`).join('');
+$('#durs').innerHTML = DURS.map(([t, v]) => `<button class="chip${v === dur ? ' on' : ''}" data-dur="${v}">${t}</button>`).join('');
+$('#moods').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; buzz(); cmd({t: 'mood', mood: b.dataset.m, min: dur}); });
+$('#durs').addEventListener('click', e => { const b = e.target.closest('[data-dur]'); if (!b) return; buzz(5); dur = +b.dataset.dur; $$('#durs .chip').forEach(c => c.classList.toggle('on', c === b)); });
+
+/* ---------- alarm ---------- */
+$('#alSet').addEventListener('click', () => { const v = $('#alTime').value; if (!/^\d\d:\d\d$/.test(v)) return; const [h, m] = v.split(':').map(Number); if (cmd({t: 'alarm', h, m, label: 'Wake up'})) { buzz(20); toast('Alarm set for ' + v); } });
+
+/* ---------- connect ---------- */
+const cfg = (k, inp, box, empty) => () => { const v = $(inp).value.trim(); if (!v && empty) { $(box).textContent = empty; $(box).classList.add('bad'); return; } $(box).textContent = 'Checking\u2026'; $(box).classList.remove('bad'); if (cmd({t: 'cfg', k, v})) $(inp).value = ''; };
+$('#calGo').addEventListener('click', cfg('calendarUrl', '#calIn', '#calMsg', 'Paste the iCal address first'));
+$('#keyGo').addEventListener('click', cfg('claudeKey', '#keyIn', '#keyMsg', 'Paste the API key first'));
+$('#gmGo').addEventListener('click', cfg('retroPath', '#gmIn', '#gmMsg', 'Paste the path first'));
+
+/* ---------- sheets: Claude and links ---------- */
+function openSheet(id, focus) { const s = $(id); s.classList.add('on'); if (focus) setTimeout(() => $(focus).focus(), 120); }
+function closeSheets() { $$('.sheet').forEach(s => s.classList.remove('on')); document.activeElement && document.activeElement.blur(); }
+$$('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) closeSheets(); }));
+$('#cBtn').addEventListener('click', () => { buzz(); openSheet('#sClaude', '#cIn'); });
+let typer = null;
+function typeAnswer(t) { clearInterval(typer); const a = $('#cA'); a.textContent = ''; let i = 0; typer = setInterval(() => { a.textContent = t.slice(0, ++i); if (i >= t.length) clearInterval(typer); }, 14); }
+const ask = q => { q = q.trim(); if (!q) return; if (!cmd({t: 'ask', q})) return; buzz(12); $('#cQ').textContent = '\u201c' + q + '\u201d'; $('#cA').textContent = 'Thinking\u2026'; $('#cIn').value = ''; $('#cIn').blur(); };
+$('#cGo').addEventListener('click', () => ask($('#cIn').value));
+$('#cIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('#cIn').value); } });
+$('#cSug').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) ask(b.textContent); });
+const goLink = () => {
+  const v = $('#lIn').value.trim(); if (!v) { $('#lMsg').textContent = 'Paste a link first'; return; }
+  let ok = false; try { const u = new URL(/^https?:\/\//i.test(v) ? v : 'https://' + v); ok = u.hostname.includes('.'); } catch (e) {}
+  if (!ok) { $('#lMsg').textContent = 'That doesn\u2019t look like a link'; return; }
+  if (cmd({t: 'link', url: v})) { buzz(20); $('#lIn').value = ''; $('#lMsg').textContent = ''; closeSheets(); toast('Opening on the wall'); }
+};
+$('#lGo').addEventListener('click', goLink);
+$('#lIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); goLink(); } });
+$('#lIn').addEventListener('input', () => $('#lMsg').textContent = '');
+
+/* links shared into the remote with ?url= */
+{ const u = new URLSearchParams(location.search).get('url') || new URLSearchParams(location.search).get('text'); if (u) { history.replaceState(null, '', location.pathname); const wait = setInterval(() => { if (ready) { clearInterval(wait); send({t: 'link', url: u}); toast('Opening on the wall'); } }, 200); setTimeout(() => clearInterval(wait), 10000); } }
+
+
+/* ---------- gamepad ---------- */
+const GP = {on: false, held: new Set(), ptr: new Map()};
+const DIRS = ['up', 'down', 'left', 'right'];
+function gpOpen() {
+  if (!ready) { toast('Not connected to the laptop yet'); return; }
+  GP.on = true; $('#gp').classList.add('on'); $('#gp').classList.toggle('web', !APPB); closeSheets();
+  if (APPB && APPB.landscape) APPB.landscape(true);
+  buzz(12);
+}
+function gpClose() {
+  gpSet(new Set()); GP.ptr.clear(); GP.on = false; $('#gp').classList.remove('on');
+  if (APPB && APPB.landscape) APPB.landscape(false);
+}
+function gpSet(next) {
+  for (const b of GP.held) if (!next.has(b)) send({t: 'pad', b, d: 0});
+  for (const b of next) if (!GP.held.has(b)) { send({t: 'pad', b, d: 1}); buzz(DIRS.includes(b) ? 6 : 14); }
+  GP.held = next;
+  $$('#gp [data-gb]').forEach(e => e.classList.toggle('on', next.has(e.dataset.gb)));
+  [['u', 'up'], ['d', 'down'], ['l', 'left'], ['r', 'right']].forEach(([c, d]) => $('#gdp .' + c).classList.toggle('on', next.has(d)));
+}
+function dirsAt(x, y) {
+  const r = $('#gdp').getBoundingClientRect(), R = r.width / 2, dx = x - (r.left + R), dy = y - (r.top + R);
+  if (Math.hypot(dx, dy) < R * .2) return [];
+  const a = Math.atan2(dy, dx) * 180 / Math.PI, out = [];
+  if (a > -67.5 && a < 67.5) out.push('right'); if (a > 22.5 && a < 157.5) out.push('down');
+  if (a > 112.5 || a < -112.5) out.push('left'); if (a < -22.5 && a > -157.5) out.push('up');
+  return out;
+}
+function gpRecalc() {
+  const next = new Set();
+  for (const p of GP.ptr.values()) {
+    if (p.kind === 'dpad') dirsAt(p.x, p.y).forEach(d => next.add(d));
+    else { const el = document.elementFromPoint(p.x, p.y), b = el && el.closest('#gab [data-gb], #gpTop [data-gb]'); if (b) next.add(b.dataset.gb); }
+  }
+  gpSet(next);
+}
+{
+  const gp = $('#gp');
+  gp.addEventListener('pointerdown', e => {
+    if (e.target.closest('#gpX')) { e.preventDefault(); buzz(); gpClose(); return; }
+    const k = e.target.closest('[data-k]'); if (k) { e.preventDefault(); buzz(); hit(k); cmd({t: 'key', k: k.dataset.k}); return; }
+    e.preventDefault(); try { gp.setPointerCapture(e.pointerId); } catch (x) {}
+    GP.ptr.set(e.pointerId, {kind: e.target.closest('#gdp') ? 'dpad' : 'btn', x: e.clientX, y: e.clientY}); gpRecalc();
+  });
+  gp.addEventListener('pointermove', e => { const p = GP.ptr.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; gpRecalc(); });
+  const up = e => { if (GP.ptr.delete(e.pointerId)) gpRecalc(); };
+  gp.addEventListener('pointerup', up); gp.addEventListener('pointercancel', up); gp.addEventListener('lostpointercapture', up);
+  gp.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && GP.on) { GP.ptr.clear(); gpSet(new Set()); } });
+  if (!APPB && window.matchMedia) { const mq = matchMedia('(orientation: landscape)'); const f = () => { if (mq.matches && ready && !GP.on && $('#pair').classList.contains('gone')) gpOpen(); else if (!mq.matches && GP.on) gpClose(); }; mq.addEventListener ? mq.addEventListener('change', f) : mq.addListener(f); }
+}
+
+/* hooks for the Android app */
+if (APPB) { $('#appCard').hidden = false; $('#vkC').classList.toggle('on', APPB.volumeKeys()); }
+window.ohVolume = dir => { if (!ready) return false; const v = Math.max(0, Math.min(100, sliders.vol.v + dir * 4)); setSlider(sliders.vol, v); cmd({t: 'vol', v}); buzz(5); return true; };
+window.ohBack = () => {
+  if (GP.on) { gpClose(); return true; }
+  if ($$('.sheet').some(s => s.classList.contains('on'))) { closeSheets(); return true; }
+  const cur = $('nav button.on'); if (cur && cur.dataset.tab !== 'remote') { $$('nav button')[0].click(); return true; }
+  return false;
+};
+window.ohShare = u => { const go = () => { send({t: 'link', url: u}); toast('Opening on the wall'); }; if (ready) go(); else { const w = setInterval(() => { if (ready) { clearInterval(w); go(); } }, 200); setTimeout(() => clearInterval(w), 10000); } };
+window.ohSleep = () => { clearTimeout(retryT); if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} } ready = false; };
+window.ohWake = () => { if (!ws || ws.readyState > 1 || !ready) { retry = 0; connect(); } };
+
+let toastT;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+
+if (!LS.get('oh-token') && !/pair=/.test(location.hash)) { $('#pair').classList.remove('gone'); }
+else $('#pair').classList.add('gone');
+connect();
+})();
+</script>
+</body>
+</html>

@@ -3,4 +3,5 @@ build/
 local.properties
 .idea/
 *.iml
-*.jks
+node_modules
+desktop/dist/

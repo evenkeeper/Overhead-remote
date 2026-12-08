@@ -1,0 +1,35 @@
+'use strict';
+const { contextBridge, ipcRenderer } = require('electron');
+const on = (ch, cb) => { const f = (_e, d) => cb(d); ipcRenderer.on(ch, f); return () => ipcRenderer.removeListener(ch, f); };
+contextBridge.exposeInMainWorld('overhead', {
+  isApp: true,
+  debug: !!process.env.OH_DEBUG,
+  platform: process.platform,
+  openApp: a => ipcRenderer.send('open-app', a),
+  home: () => ipcRenderer.send('go-home'),
+  gameMode: on => ipcRenderer.send('game-mode', !!on),
+  state: s => ipcRenderer.send('state', s),
+  overlay: (kind, data) => ipcRenderer.send('overlay', { kind, data }),
+  overlayBusy: b => ipcRenderer.send('overlay-busy', b),
+  setVolume: v => ipcRenderer.send('set-volume', v),
+  setBrightness: v => ipcRenderer.send('set-brightness', v),
+  levels: () => ipcRenderer.invoke('levels'),
+  screenOff: () => ipcRenderer.send('screen-off'),
+  wake: () => ipcRenderer.send('wake'),
+  media: n => ipcRenderer.send('media', n),
+  pauseAll: () => ipcRenderer.send('pause-all'),
+  cfg: () => ipcRenderer.invoke('cfg-get'),
+  setCfg: (k, v) => ipcRenderer.invoke('cfg-set', { k, v }),
+  ask: (q, context) => ipcRenderer.invoke('ask', { q, context }),
+  calendar: () => ipcRenderer.invoke('calendar'),
+  iss: () => ipcRenderer.invoke('iss'),
+  keepAwake: o => ipcRenderer.send('keep-awake', o),
+  toggleFull: () => ipcRenderer.send('toggle-full'),
+  quit: () => ipcRenderer.send('quit'),
+  newCode: () => ipcRenderer.invoke('new-code'),
+  fixFirewall: () => ipcRenderer.invoke('fix-firewall'),
+  checkUpdate: () => ipcRenderer.invoke('update-check'),
+  installUpdate: () => ipcRenderer.send('update-install'),
+  forgetPhones: () => ipcRenderer.invoke('forget-phones'),
+  on
+});

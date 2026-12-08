@@ -1,6 +1,12 @@
 package com.overhead.remote;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ComponentName;
+import android.provider.Settings;
+import android.widget.Toast;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -118,6 +124,7 @@ public class MainActivity extends Activity {
         });
 
         takeShare(getIntent());
+        checkForUpdate();
         showConnect("start");
     }
 
@@ -350,6 +357,86 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /* ---------- updates ---------- */
+
+    private static final String RELEASE = "https://github.com/evenkeeper/Overhead-remote/releases/download/android-latest/";
+
+    private void checkForUpdate() {
+        new Thread(new Runnable() {
+            public void run() {
+                HttpURLConnection c = null;
+                try {
+                    c = (HttpURLConnection) new URL(RELEASE + "version.json").openConnection();
+                    c.setConnectTimeout(6000); c.setReadTimeout(6000); c.setUseCaches(false);
+                    if (c.getResponseCode() != 200) return;
+                    InputStream in = c.getInputStream(); byte[] b = new byte[2048]; int n = in.read(b); in.close();
+                    final JSONObject j = new JSONObject(new String(b, 0, Math.max(0, n), "UTF-8"));
+                    final int code = j.optInt("versionCode", 0);
+                    if (code <= BuildConfig.VERSION_CODE || prefs.getInt("skipVersion", 0) == code) return;
+                    final boolean stable = j.optInt("stable", 0) == 1 && BuildConfig.STABLE_KEY;
+                    ui.post(new Runnable() { public void run() { offerUpdate(j.optString("versionName", ""), code, stable); } });
+                } catch (Exception ignored) {
+                } finally { if (c != null) c.disconnect(); }
+            }
+        }).start();
+    }
+
+    private void offerUpdate(String name, final int code, boolean stable) {
+        if (isFinishing()) return;
+        if (!stable) {
+            new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("A new version is out")
+                .setMessage("This one can't update itself. Uninstall Overhead, then install the new version from the download page.")
+                .setPositiveButton("Open the download page", (d, w) -> openOutside("https://github.com/evenkeeper/Overhead-remote/releases/tag/android-latest"))
+                .setNegativeButton("Later", (d, w) -> prefs.edit().putInt("skipVersion", code).apply())
+                .show();
+            return;
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Update ready")
+            .setMessage("Version " + name + " of the Overhead remote is out. It downloads and installs in a few seconds.")
+            .setPositiveButton("Update", (d, w) -> downloadUpdate())
+            .setNegativeButton("Later", null)
+            .show();
+    }
+
+    private void downloadUpdate() {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            Toast.makeText(this, "Allow Overhead to install updates, then come back", Toast.LENGTH_LONG).show();
+            try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { }
+            return;
+        }
+        Toast.makeText(this, "Downloading the update", Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            public void run() {
+                HttpURLConnection c = null;
+                try {
+                    File f = ApkProvider.apk(MainActivity.this); f.getParentFile().mkdirs();
+                    c = (HttpURLConnection) new URL(RELEASE + "Overhead-remote.apk").openConnection();
+                    c.setConnectTimeout(10000); c.setReadTimeout(30000);
+                    InputStream in = c.getInputStream(); FileOutputStream out = new FileOutputStream(f);
+                    byte[] buf = new byte[16384]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    out.close(); in.close();
+                    ui.post(new Runnable() { public void run() {
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(Uri.parse("content://" + ApkProvider.AUTHORITY + "/Overhead-remote.apk"), "application/vnd.android.package-archive");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        try { startActivity(i); } catch (Exception e) { Toast.makeText(MainActivity.this, "Couldn't open the installer", Toast.LENGTH_LONG).show(); }
+                    } });
+                } catch (Exception e) {
+                    ui.post(new Runnable() { public void run() { Toast.makeText(MainActivity.this, "The update didn't download. Try again later.", Toast.LENGTH_LONG).show(); } });
+                } finally { if (c != null) c.disconnect(); }
+            }
+        }).start();
+    }
+
+    /* ---------- phone notifications on the wall ---------- */
+
+    private boolean notifyAccess() {
+        String s = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+        return s != null && s.contains(new ComponentName(this, NotifyService.class).flattenToString());
+    }
+
     /* ---------- the sideways gamepad ---------- */
 
     @SuppressWarnings("deprecation")
@@ -405,7 +492,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibrate(int ms) { MainActivity.this.vibrate(ms); }
         @JavascriptInterface public boolean volumeKeys() { return prefs.getBoolean("volkeys", true); }
         @JavascriptInterface public void setVolumeKeys(boolean on) { prefs.edit().putBoolean("volkeys", on).apply(); }
-        @JavascriptInterface public String version() { return "1.1"; }
+        @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public void setToken(String t) { prefs.edit().putString("token", t).apply(); }
+        @JavascriptInterface public boolean notifyAccess() { return MainActivity.this.notifyAccess(); }
+        @JavascriptInterface public void openNotifyAccess() { ui.post(new Runnable() { public void run() { try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } catch (Exception e) { openOutside("https://support.google.com/android"); } } }); }
+        @JavascriptInterface public boolean notifyOn() { return prefs.getBoolean("notify", false); }
+        @JavascriptInterface public void setNotify(boolean on) { prefs.edit().putBoolean("notify", on).apply(); }
+        @JavascriptInterface public String notifyApps() { return prefs.getString("notifyApps", NotifyService.DEFAULT_APPS); }
+        @JavascriptInterface public void setNotifyApps(String csv) { prefs.edit().putString("notifyApps", csv).apply(); }
+        @JavascriptInterface public boolean notifyText() { return prefs.getBoolean("notifyText", true); }
+        @JavascriptInterface public void setNotifyText(boolean on) { prefs.edit().putBoolean("notifyText", on).apply(); }
+        @JavascriptInterface public void checkUpdate() { prefs.edit().remove("skipVersion").apply(); checkForUpdate(); }
         @JavascriptInterface public void landscape(final boolean on) { ui.post(new Runnable() { public void run() { setLandscape(on); } }); }
     }
 }

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overhead overlay</title>
+<link rel="stylesheet" href="fonts/manrope.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:'Manrope',system-ui,sans-serif;color:#f5f6fb;-webkit-font-smoothing:antialiased;user-select:none}
+:root{--spring:cubic-bezier(.22,1,.36,1);--mute:rgba(232,235,248,.66)}
+#st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.glass{background:rgba(18,18,28,.86)!important}
+.glass{background:rgba(22,22,34,.66);backdrop-filter:blur(36px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),0 30px 70px -20px rgba(0,0,0,.8)}
+#toast{position:absolute;left:50%;top:60px;padding:16px 28px;border-radius:30px;font-size:22px;font-weight:600;transform:translate(-50%,-16px);opacity:0;transition:opacity .35s,transform .5s var(--spring);white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#notifs{position:absolute;right:60px;top:60px;width:540px;display:flex;flex-direction:column;gap:14px}
+.nt{display:flex;gap:18px;padding:20px 22px;border-radius:28px;animation:in .6s var(--spring) both}
+.nt.out{animation:out .4s ease forwards}
+@keyframes in{from{opacity:0;transform:translate3d(40px,0,0) scale(.96)}}
+@keyframes out{to{opacity:0;transform:translate3d(30px,0,0)}}
+.ni{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.ni svg{width:28px;height:28px}
+.nt small{display:block;font-size:16px;color:var(--mute);font-weight:600}
+.nt b{display:block;font-size:22px;margin-top:2px}
+.nt p{margin:2px 0 0;font-size:19px;color:rgba(240,242,250,.85);line-height:1.35}
+#claude{position:absolute;right:60px;bottom:60px;width:660px;padding:28px 30px;border-radius:34px;opacity:0;transform:translate3d(0,20px,0) scale(.97);transform-origin:bottom right;transition:opacity .45s,transform .55s var(--spring)}
+#claude.show{opacity:1;transform:none}
+#claude .h{font-size:18px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:10px}
+#claude .dot{width:10px;height:10px;border-radius:5px;background:#8b7cf6}
+#claude.busy .dot{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+#claude .q{margin-top:12px;font-size:22px;color:rgba(240,242,250,.7)}
+#claude .a{margin-top:10px;font-size:27px;line-height:1.45;font-family:Georgia,'Times New Roman',serif;color:#fbf7f0}
+#hud{position:absolute;left:50%;bottom:110px;width:540px;margin-left:-270px;padding:20px 26px;border-radius:30px;display:flex;align-items:center;gap:18px;opacity:0;transform:translate3d(0,14px,0);transition:opacity .3s,transform .4s var(--spring)}
+#hud.show{opacity:1;transform:none}
+#hud svg{width:30px;height:30px;flex:none}
+#hud span{font-size:21px;font-weight:600;white-space:nowrap}
+#hud .b{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#hud .b i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .2s}
+#dhikr{position:absolute;left:60px;bottom:40px;display:flex;align-items:center;gap:14px;padding:12px 24px 12px 16px;border-radius:30px;opacity:0;transform:translate3d(0,14px,0);transition:opacity .8s,transform .8s var(--spring)}
+#dhikr.show{opacity:1;transform:none}
+#dhikr svg{width:30px;height:30px}
+#dhikr b{display:block;font-size:22px}
+#dhikr span{display:block;font-size:16px;color:var(--mute)}
+#hint{position:absolute;left:50%;bottom:60px;transform:translate(-50%,16px);padding:16px 26px;border-radius:30px;display:flex;gap:22px;align-items:center;font-size:20px;font-weight:600;opacity:0;transition:opacity .4s,transform .5s var(--spring);white-space:nowrap}
+#hint.show{opacity:1;transform:translate(-50%,0)}
+#hint .k{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border-radius:17px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font-size:15px;margin-right:8px}
+#cur{position:absolute;left:0;top:0;width:44px;height:44px;margin:-4px 0 0 -6px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));will-change:transform}
+#cur.show{opacity:1}
+.rip{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid #fff;animation:rp .5s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(3.4);opacity:0}}
+</style>
+</head>
+<body>
+<div id="st">
+<div id="toast" class="glass"></div>
+<div id="notifs"></div>
+<div id="claude" class="glass"><div class="h"><span class="dot"></span>Claude</div><div class="q" id="cq"></div><div class="a" id="ca"></div></div>
+<div id="hud" class="glass"><span id="hi"></span><span id="ht"></span><div class="b"><i id="hb"></i></div></div>
+<div id="dhikr" class="glass"><svg viewBox="0 0 24 24" fill="none" stroke="#e9d8a6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z M17 3l.6 1.6L19 5l-1.4.4L17 7l-.6-1.6L15 5l1.4-.4z"/></svg><div><b id="da"></b><span id="db"></span></div></div>
+<div id="hint" class="glass"></div>
+<svg id="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#fff" stroke="#0a0e1f" stroke-width="1.2" stroke-linejoin="round"/></svg>
+</div>
+<script>
+{
+const $ = s => document.querySelector(s), OH = window.overhead, st = $('#st');
+let k = 1;
+const fit = () => { k = Math.min(innerWidth / 1920, innerHeight / 1080); st.style.transform = `scale(${k})`; };
+addEventListener('resize', fit); fit();
+const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS = {vol:'M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13', sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4', chat:'M5 4h14v11H9l-4 4z', cam:'M4 7h4l2-2h4l2 2h4v12H4z M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', cal:'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3', iss:'M10 10h4v4h-4z M3 9h6v6H3z M15 9h6v6h-6z M12 10V6 M12 18v-4', crescent:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', moon:'M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z', bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4'};
+const live = new Set(); let curOn = false;
+const busy = () => OH && OH.overlayBusy(live.size > 0 || curOn);
+function hold(name, ms, el, cls = 'show') { live.add(name); busy(); clearTimeout(hold[name]); hold[name] = setTimeout(() => { if (el) el.classList.remove(cls); live.delete(name); busy(); }, ms); }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); hold('toast', 2600, e); }
+function notify(n) {
+  const box = $('#notifs'), el = document.createElement('div');
+  el.className = 'nt glass';
+  el.innerHTML = `<span class="ni" style="background:${esc(n.color || 'linear-gradient(150deg,#8b7cf6,#5b4bd6)')}">${svg(ICONS[n.icon] || ICONS.bell)}</span><div style="min-width:0;flex:1"><small>${esc(n.app)}</small><b>${esc(n.title)}</b><p>${esc(n.body)}</p></div>`;
+  box.prepend(el); while (box.children.length > 3) box.lastChild.remove();
+  const id = 'n' + Math.random(); live.add(id); busy();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); live.delete(id); busy(); }, 420); }, n.ms || 7000);
+}
+let typer = null;
+function claude(d) {
+  const p = $('#claude');
+  if (d.hide) { clearInterval(typer); p.classList.remove('show'); live.delete('claude'); busy(); return; }
+  p.classList.add('show'); p.classList.toggle('busy', !!d.busy);
+  if (d.q != null) $('#cq').textContent = '“' + d.q + '”';
+  if (d.busy) { $('#ca').textContent = ''; live.add('claude'); busy(); clearTimeout(hold.claude); return; }
+  clearInterval(typer); const txt = d.a || ''; let i = 0; const ca = $('#ca'); ca.textContent = '';
+  typer = setInterval(() => { ca.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(typer); hold('claude', 10000, p); } }, 20);
+  live.add('claude'); busy();
+}
+function hud(d) { $('#hi').innerHTML = svg(ICONS[d.icon] || d.icon || ICONS.vol); $('#ht').textContent = d.label; $('#hb').style.width = Math.round(d.v) + '%'; const h = $('#hud'); h.classList.add('show'); hold('hud', 1800, h); }
+function dhikr(d) { $('#da').textContent = d.a; $('#db').textContent = d.b; const e = $('#dhikr'); e.classList.add('show'); hold('dhikr', 14000, e); }
+function hint(d) {
+  const e = $('#hint');
+  const map = { tv: `<span><span class="k">View + Menu</span>Back to Overhead</span><span><span class="k">B</span>Back</span>`,
+    web: `<span><span class="k">Stick</span>Move</span><span><span class="k">A</span>Click</span><span><span class="k">B</span>Back</span><span><span class="k">View + Menu</span>Home</span>`,
+    external: `<span><span class="k">Stick</span>Mouse</span><span><span class="k">A</span>Click</span><span><span class="k">X</span>Play or pause</span><span><span class="k">View + Menu</span>Back to Overhead</span>` };
+  e.innerHTML = map[d.mode] || map.web; e.classList.add('show'); hold('hint', 4500, e);
+}
+function cursor(d) {
+  const c = $('#cur'); curOn = !!d.on; c.classList.toggle('show', curOn);
+  c.style.transform = `translate3d(${d.x / k}px,${d.y / k}px,0)`; busy();
+}
+function click(d) { const r = document.createElement('i'); r.className = 'rip'; r.style.left = d.x / k + 'px'; r.style.top = d.y / k + 'px'; st.appendChild(r); setTimeout(() => r.remove(), 520); }
+if (OH) OH.on('ov', m => {
+  const f = {toast, notify, claude, hud, dhikr, hint, cursor, click}[m.kind];
+  if (f) try { f(m.data || {}); } catch (e) {}
+});
+}
+</script>
+</body>
+</html>

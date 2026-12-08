@@ -1,0 +1,13 @@
+OVERHEAD - quick start
+
+1. Move this whole "Overhead" folder somewhere it can stay, for example Documents.
+   (Replacing an older copy? Close it first with Ctrl + Alt + Q.)
+2. Double-click Overhead.exe. If SmartScreen appears: "More info", then "Run anyway".
+3. If Windows asks about the firewall, allow Private networks.
+4. Phone: open the Overhead app. It finds the laptop by itself.
+
+From now on Overhead updates itself. New versions download in the background and install
+the next time you're not using it.
+
+Back to Overhead from anywhere: View + Menu on the controller, Home on the phone, or Ctrl + Alt + H.
+Close Overhead: Ctrl + Alt + Q.
