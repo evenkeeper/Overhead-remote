@@ -40,7 +40,7 @@ button:active{transform:scale(.97)}
 <div id="help">
   <div class="card">
     <b>Not finding it?</b>
-    <ol><li>Open Overhead on the laptop.</li><li>Check that the phone and the laptop are on the same Wi-Fi.</li><li>On the laptop, the Wi-Fi has to be set to Private, and Overhead allowed in the firewall.</li></ol>
+    <ol><li>Open Overhead on the laptop.</li><li>On the wall, go to Settings, then Phone remote, choose <b style="display:inline;font-size:inherit">Let phones connect</b>, and press Yes on the laptop.</li><li>Check that the phone and the laptop are on the same Wi-Fi, not a guest or university network, and that mobile data and any VPN are off.</li></ol>
   </div>
   <input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or type the address on the wall">
   <div id="err"></div>
@@ -54,7 +54,7 @@ const STATES = {
   checking: ['Connecting', 'Reaching your laptop.'],
   searching: ['Looking for your laptop', 'Keep Overhead open on the laptop. The phone has to be on the same Wi-Fi.'],
   nosocket: ['Can’t look for the laptop', 'Type the address shown on the wall, under Settings, then Phone remote.'],
-  lost: ['Lost the laptop', 'Looking for it again. Is Overhead still open?']
+  lost: ['Can\u2019t reach the laptop', 'It answered, but Windows blocked the connection. On the wall: Settings, Phone remote, Let phones connect.']
 };
 window.ohState = k => {
   let [t, s] = STATES[k] || STATES.searching;
