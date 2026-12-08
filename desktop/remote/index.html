@@ -195,6 +195,38 @@ nav button.on{background:#2a2a30}
 #gab .ya.on{background:#facc15!important}#gab .xa.on{background:#60a5fa!important}#gab .ba.on{background:#f87171!important}#gab .aa.on{background:#4ade80!important}
 #gpTop .sm{background:#1c1c21;box-shadow:none}
 #gpTip{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:rgba(255,255,255,.35)}
+
+/* ---------- remote v2: shortcuts, Siri-remote buttons ---------- */
+.scut{display:flex;gap:10px;overflow-x:auto;margin:4px -20px 4px;padding:6px 20px 8px;scrollbar-width:none}
+.scut::-webkit-scrollbar{display:none}
+.scut .sa{flex:none;width:92px;height:58px;border-radius:16px;display:flex;align-items:flex-end;padding:8px 10px;font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1.1;text-align:left;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.scut .sa:active{transform:scale(.94)}
+.scut .add{background:#16161a;color:var(--mute);align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-direction:column;gap:2px;text-shadow:none}
+.scut .add svg{width:18px;height:18px}
+.dwrap{margin:14px 0 6px}
+.dpad{width:min(78vw,300px)}
+.dpad .arr{color:rgba(255,255,255,.55)}
+.okhint{margin:6px 0 14px}
+.nav4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.cb svg{width:22px;height:22px;color:#fff;box-sizing:content-box;padding:17px;border-radius:50%;background:#1c1c21;transition:transform .12s,background .15s}
+.cb:active svg,.cb.hit svg{transform:scale(.92);background:#2c2c33}
+.row4 .sq{height:64px;background:#141418;font-size:11.5px}
+.row4 .sq.on{background:#2a2540;color:#fff}
+.editbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:16px;border-radius:16px;font-size:14px;font-weight:600;color:var(--mute);background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.editbtn svg{width:16px;height:16px}
+#sCustom .chip.on{background:#fff;color:#0b0b10;box-shadow:none}
+#sCustom .chip .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:9px;background:#0b0b10;color:#fff;font-size:11px;margin-right:6px}
+#sCustom .lbl span{color:rgba(255,255,255,.35);font-weight:500}
+.slider .f{background:linear-gradient(90deg,#34343c,#4a4a54)!important}
+/* gamepad v2: a controller body */
+#gp .bgp{left:3vw;right:3vw;top:calc(62px + var(--st));bottom:14px;border-radius:min(40vh,180px);background:linear-gradient(180deg,#1b1b20,#111114);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -20px 40px rgba(0,0,0,.35),0 30px 60px -20px #000}
+#gdp,#gab{transform:translateY(-36%)}
+#gpTop{top:auto;bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+#gpTop .sm{height:34px;min-width:48px;font-size:12px;background:#26262c;color:rgba(255,255,255,.8)}
+#gpTop [data-k="home"]{width:44px;min-width:44px;height:44px;border-radius:22px;padding:0;font-size:0;background:#2c2c33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v10H4z M9 20h6'/%3E%3C/svg%3E") center/20px no-repeat}
+#gpTip{bottom:calc(16px + env(safe-area-inset-bottom,0px));font-size:11px}
+#gpTop .sm.hit{background:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -203,11 +235,7 @@ nav button.on{background:#2a2a30}
 <main>
 <!-- REMOTE -->
 <section class="pane on" id="p-remote">
-  <div class="top3">
-    <button class="pill glass" data-k="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5 M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Back</button>
-    <button class="pill glass" data-k="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7 M5 10v10h14V10"/></svg>Home</button>
-    <button class="pill glass" data-k="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search</button>
-  </div>
+  <div class="scut" id="scut"></div>
   <div class="card glass" id="npC" hidden><div class="art" id="npArt"></div><div class="tx"><small id="npApp"></small><b id="npT"></b><span id="npA"></span></div><button data-media="PREV" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6z M9.5 12L18 18V6z"/></svg></button><button data-media="PLAY_PAUSE" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg></button></div>
   <div id="runC" hidden><div class="lbl" style="margin:0 4px 8px">Open now</div><div class="rl" id="runL"></div></div>
   <div class="dwrap"><div class="dpad" id="dpad">
@@ -219,19 +247,21 @@ nav button.on{background:#2a2a30}
     <div class="arr r" data-d="right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
     <div class="ok" data-d="ok">OK</div>
   </div></div>
-  <div class="okhint">Hold OK on an app for options, like closing it</div>
-  <div class="row4">
-    <button class="sq glass" data-media="PLAY_PAUSE"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>Play</button>
-    <button class="sq glass" id="mBtn" data-k="music"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Lo-fi</button>
-    <button class="sq glass" data-k="sleepmode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z"/></svg>Sleep</button>
-    <button class="sq glass" data-k="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  <div class="okhint" id="okHint">Hold OK on an app for options, like closing it</div>
+  <div class="nav4">
+    <button class="cb" data-k="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Back</span></button>
+    <button class="cb" data-k="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v10H4z M9 20h6"/></svg><span>Home</span></button>
+    <button class="cb" data-media="PLAY_PAUSE" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l8-7z M15 5h2v14h-2z M19 5h2v14h-2z"/></svg><span>Play</span></button>
+    <button class="cb" data-k="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg><span>Search</span></button>
   </div>
-  <div class="card glass"><h4><span>Laptop volume</span><b id="volT">–</b></h4>
+  <div class="row4" id="cbtns"></div>
+  <div class="card glass" id="volCard"><h4><span>Laptop volume</span><b id="volT">–</b></h4>
     <div class="slider" id="vol"><div class="f"></div><div class="k"></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7"/></svg></div>
   </div>
-  <div class="card glass"><h4><span>Quick</span></h4>
+  <div class="card glass" id="quickCard"><h4><span>Quick</span></h4>
     <div class="chips"><button class="chip" id="dndC" data-x="dnd">Do not disturb</button><button class="chip" data-x="moodsheet">Window mood</button><button class="chip" data-k="skynow">Tonight&rsquo;s sky</button><button class="chip" data-x="link">Send a link</button><button class="chip" data-x="typepane">Type on the wall</button><button class="chip" data-x="briefing">Read me the news</button></div>
   </div>
+  <button class="editbtn" data-x="custom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>Customize this remote</button>
 </section>
 
 <!-- APPS -->
@@ -343,6 +373,17 @@ nav button.on{background:#2a2a30}
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg>More</button>
 </nav>
 
+<div class="sheet" id="sCustom"><div class="in" style="max-height:86vh;overflow-y:auto">
+  <h3>Customize the remote</h3><div class="qq">Changes save on this phone straight away.</div>
+  <div class="lbl">Shortcuts at the top <span id="cuN"></span></div>
+  <div class="chips" id="cuApps"></div>
+  <div class="lbl">Four buttons under the remote <span id="cuBN"></span></div>
+  <div class="chips" id="cuBtns"></div>
+  <div class="lbl">Show on the remote</div>
+  <div class="chips" id="cuShow"></div>
+  <div class="btns"><button class="pill glass" id="cuReset">Reset</button><button class="pill pri" data-close>Done</button></div>
+</div></div>
+
 <div class="sheet" id="sClaude"><div class="in">
   <h3>Ask Claude</h3><div class="qq" id="cSub">Ask anything, or tell it what to do on the wall.</div>
   <div class="qq" id="cQ" style="margin-top:12px"></div>
@@ -435,7 +476,7 @@ function render() {
   let t = s.title ? 'Watching ' + s.title : VIEW[s.view] || 'Connected';
   if (s.sleeping) t = `Sleep in ${s.sleeping} min` + (s.title ? ' \u00b7 ' + s.title : '');
   setNow(t, true); $('#gpNow').textContent = t;
-  $('#mBtn').classList.toggle('on', !!s.music); $('#mOn').classList.toggle('on', !!s.music); $('#mOn').textContent = s.music ? 'Playing. Tap to stop' : 'Play';
+  { const mb = $('#cb-lofi'); if (mb) mb.classList.toggle('on', !!s.music); } $('#mOn').classList.toggle('on', !!s.music); $('#mOn').textContent = s.music ? 'Playing. Tap to stop' : 'Play';
   $('#dndC').classList.toggle('on', !!s.dnd);
   $('#slT').textContent = s.sleeping ? s.sleeping + ' min left' : '';
   $('#moodT').textContent = s.moodText || '';
@@ -691,13 +732,13 @@ renderApps();
   g.addEventListener('click', e => { const b = e.target.closest('[data-app]'); if (!b || lpFired) return; buzz(10); if (cmd({t: 'open', id: b.dataset.app})) { toast('Opening ' + (APPC[b.dataset.app] || [, ''])[1]); $('nav button[data-tab="remote"]').click(); } });
 }
 function renderRun() {
-  $('#runC').hidden = !running.length;
+  $('#runC').hidden = !running.length || (typeof RC !== 'undefined' && !RC.show.run);
   $('#runL').innerHTML = running.map(r => { const c = APPC[r.id]; return `<span class="rc"><i style="background:${c ? c[2] : '#fff'}"></i>${(c ? c[1] : r.name) || r.id}<button data-close="${r.id}" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></span>`; }).join('');
   renderApps();
 }
 $('#runL').addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) { buzz(12); cmd({t: 'close', id: b.dataset.close}); return; } const r = e.target.closest('.rc'); if (r) { const id = r.querySelector('[data-close]').dataset.close; cmd({t: 'open', id}); } });
 function renderNp(np) {
-  const c = $('#npC'); if (!np || !np.title || np.status !== 'Playing') { c.hidden = true; return; }
+  const c = $('#npC'); if (!np || !np.title || np.status !== 'Playing' || (typeof RC !== 'undefined' && !RC.show.np)) { c.hidden = true; return; }
   const app = /spotify/i.test(np.app) ? 'Spotify' : /edge/i.test(np.app) ? 'Edge' : /chrome/i.test(np.app) ? 'Chrome' : 'Playing';
   c.hidden = false; $('#npApp').textContent = 'Now playing · ' + app; $('#npT').textContent = np.title; $('#npA').textContent = np.artist || np.album || '';
   $('#npArt').style.background = app === 'Spotify' ? 'linear-gradient(150deg,#34e383,#0c8a50)' : 'linear-gradient(150deg,#a78bfa,#6d28d9)';
@@ -730,6 +771,58 @@ const XA = {
 };
 renderNt();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNt(); if (ready) { send({t: 'running?'}); send({t: 'np?'}); } } });
+
+/* ---------- your remote: shortcuts, buttons and what shows ---------- */
+const IC = {
+  play: 'M7 5v14l11-7z', lofi: 'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', sleep: 'M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M4 12h2 M18 12h2 M12 4v2 M12 18v2 M6.3 6.3l1.4 1.4 M16.3 16.3l1.4 1.4 M6.3 17.7l1.4-1.4 M16.3 7.7l1.4-1.4',
+  mood: 'M3 18h18 M6 14a6 6 0 0 1 12 0 M12 4v2', sky: 'M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z', news: 'M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M8 9h5 M8 13h5',
+  brief: 'M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13', dnd: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M7 12h10', listen: 'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M8 7h7',
+  photos: 'M4 5h16v14H4z M4 15l4-4 5 5 3-3 4 4', type: 'M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M8 14h8', link: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+  off: 'M12 3v8 M6.3 7.3a8 8 0 1 0 11.4 0', next: 'M16 6h2v12h-2z M6 18l8.5-6L6 6z', prev: 'M6 6h2v12H6z M9.5 12L18 18V6z', arcade: 'M6 8h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 13v-1a4 4 0 0 1 4-4z M7 10v4 M5 12h4',
+  full: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5', claude: 'M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z'
+};
+const ACTS = {
+  play: ['Play', {media: 'PLAY_PAUSE'}], lofi: ['Lo-fi', {k: 'music'}], sleep: ['Sleep', {k: 'sleepmode'}], settings: ['Settings', {k: 'menu'}],
+  mood: ['Mood', {x: 'moodsheet'}], sky: ['Sky', {k: 'skynow'}], news: ['News', {open: 'news'}], brief: ['Briefing', {x: 'briefing'}], dnd: ['Do not disturb', {x: 'dnd'}],
+  listen: ['Listen', {open: 'snd'}], photos: ['Photos', {x: 'photos'}], type: ['Type', {x: 'typepane'}], link: ['Send link', {x: 'link'}], off: ['Picture off', {x: 'screenoff'}],
+  next: ['Next', {media: 'NEXT'}], prev: ['Previous', {media: 'PREV'}], arcade: ['Arcade', {open: 'ac'}], full: ['Full window', {x: 'window'}]
+};
+const DEF_RC = {apps: ['yt', 'nf', 'sp', 'ac', 'sh'], btns: ['lofi', 'sleep', 'listen', 'settings'], show: {np: true, run: true, vol: true, quick: false, hint: true}};
+let RC = (() => { try { const o = JSON.parse(LS.get('oh-rc') || 'null'); if (o && Array.isArray(o.apps) && Array.isArray(o.btns)) return Object.assign({}, DEF_RC, o, {show: Object.assign({}, DEF_RC.show, o.show || {})}); } catch (e) {} return JSON.parse(JSON.stringify(DEF_RC)); })();
+const saveRC = () => LS.set('oh-rc', JSON.stringify(RC));
+const attr = a => a.media ? `data-media="${a.media}"` : a.k ? `data-k="${a.k}"` : a.x ? `data-x="${a.x}"` : `data-open="${a.open}"`;
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function renderRemote() {
+  $('#scut').innerHTML = RC.apps.filter(id => APPC[id]).map(id => { const [, n, c1, c2] = APPC[id]; return `<button class="sa" data-open="${id}" style="background:linear-gradient(150deg,${c1},${c2} 75%)">${n}</button>`; }).join('') +
+    `<button class="sa add" data-x="custom">${ico('M12 5v14 M5 12h14')}Edit</button>`;
+  $('#cbtns').innerHTML = RC.btns.filter(b => ACTS[b]).slice(0, 4).map(b => `<button class="sq glass" ${attr(ACTS[b][1])} id="cb-${b}">${b === 'play' ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l11-7z"/></svg>' : ico(IC[b])}${ACTS[b][0]}</button>`).join('');
+  $('#cbtns').style.display = RC.btns.length ? '' : 'none';
+  $('#volCard').hidden = !RC.show.vol; $('#quickCard').hidden = !RC.show.quick; $('#okHint').hidden = !RC.show.hint;
+  if (!RC.show.np) $('#npC').hidden = true;
+  if (!RC.show.run) $('#runC').hidden = true;
+  if (state && state.music != null) { const m = $('#cb-lofi'); if (m) m.classList.toggle('on', !!state.music); }
+}
+function renderCustom() {
+  const all = APPS.flatMap(([, l]) => l);
+  $('#cuN').textContent = `· ${RC.apps.length} picked`; $('#cuBN').textContent = `· ${RC.btns.length} of 4`;
+  $('#cuApps').innerHTML = all.map(([id, n]) => { const i = RC.apps.indexOf(id); return `<button class="chip${i >= 0 ? ' on' : ''}" data-cu-app="${id}">${i >= 0 ? `<span class="n">${i + 1}</span>` : ''}${n}</button>`; }).join('');
+  $('#cuBtns').innerHTML = Object.entries(ACTS).map(([id, [n]]) => { const i = RC.btns.indexOf(id); return `<button class="chip${i >= 0 ? ' on' : ''}" data-cu-btn="${id}">${i >= 0 ? `<span class="n">${i + 1}</span>` : ''}${n}</button>`; }).join('');
+  const SHOW = [['np', 'Now playing'], ['run', 'Open apps'], ['vol', 'Volume'], ['quick', 'Quick actions'], ['hint', 'Hold OK tip']];
+  $('#cuShow').innerHTML = SHOW.map(([k, n]) => `<button class="chip${RC.show[k] ? ' on' : ''}" data-cu-show="${k}">${n}</button>`).join('');
+}
+$('#sCustom').addEventListener('click', e => {
+  const a = e.target.closest('[data-cu-app]'), b = e.target.closest('[data-cu-btn]'), v = e.target.closest('[data-cu-show]');
+  if (a) { const id = a.dataset.cuApp; RC.apps = RC.apps.includes(id) ? RC.apps.filter(x => x !== id) : [...RC.apps, id].slice(0, 12); }
+  else if (b) { const id = b.dataset.cuBtn; if (RC.btns.includes(id)) RC.btns = RC.btns.filter(x => x !== id); else if (RC.btns.length < 4) RC.btns = [...RC.btns, id]; else { toast('Four buttons at most. Tap one to remove it first.'); return; } }
+  else if (v) RC.show[v.dataset.cuShow] = !RC.show[v.dataset.cuShow];
+  else if (e.target.id === 'cuReset') RC = JSON.parse(JSON.stringify(DEF_RC));
+  else return;
+  buzz(6); saveRC(); renderCustom(); renderRemote(); if (RC.show.np || RC.show.run) { send({t: 'running?'}); send({t: 'np?'}); }
+});
+document.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (!o) return; buzz(10); if (cmd({t: 'open', id: o.dataset.open})) toast('Opening ' + ((APPC[o.dataset.open] || [])[1] || '')); });
+XA.custom = () => { renderCustom(); openSheet('#sCustom'); };
+renderRemote();
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
 
