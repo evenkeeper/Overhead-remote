@@ -1,0 +1,384 @@
+package com.overhead.remote;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The Overhead remote for Android.
+ * It finds the laptop on the Wi-Fi by itself (the laptop announces itself every 1.5 seconds),
+ * then shows the same remote that the laptop serves, with a few things only an app can do:
+ * the phone's volume buttons change the laptop's volume, Back closes sheets,
+ * and "Share" from YouTube or any app sends the link to the wall.
+ * Nothing runs after you leave the app.
+ */
+public class MainActivity extends Activity {
+    private static final int BEACON_PORT = 41234;
+    private static final int INK = 0xFF08080D;
+
+    private WebView web;
+    private FrameLayout root;
+    private SharedPreferences prefs;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    private volatile boolean searching = false;
+    private WifiManager.MulticastLock lock;
+    private String base = null;          // http://ip:port of the laptop, when connected
+    private boolean onRemote = false;    // the remote page is showing (not the connect page)
+    private String pendingShare = null;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        prefs = getSharedPreferences("overhead", MODE_PRIVATE);
+
+        Window w = getWindow();
+        w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        w.setStatusBarColor(INK);
+        w.setNavigationBarColor(INK);
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(INK);
+        web = new WebView(this);
+        web.setBackgroundColor(INK);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        fitSystemBars();
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100);
+        s.setAllowFileAccess(true);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setHapticFeedbackEnabled(false);
+        web.addJavascriptInterface(new Bridge(), "OverheadApp");
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                if (u.startsWith("file:") || (base != null && u.startsWith(base))) return false;
+                openOutside(u);
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                onRemote = url != null && url.startsWith("http");
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (req.isForMainFrame() && req.getUrl().toString().startsWith("http")) {
+                    ui.post(new Runnable() { public void run() { showConnect("lost"); } });
+                }
+            }
+        });
+
+        takeShare(getIntent());
+        showConnect("start");
+    }
+
+    /* Keep the page clear of the status bar, the navigation bar and the keyboard. */
+    private void fitSystemBars() {
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                int l, t, r, b;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets bars = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    android.graphics.Insets ime = in.getInsets(WindowInsets.Type.ime());
+                    l = bars.left; t = bars.top; r = bars.right; b = Math.max(bars.bottom, ime.bottom);
+                } else {
+                    l = in.getSystemWindowInsetLeft(); t = in.getSystemWindowInsetTop();
+                    r = in.getSystemWindowInsetRight(); b = in.getSystemWindowInsetBottom();
+                }
+                v.setPadding(l, t, r, b);
+                return in;
+            }
+        });
+    }
+
+    /* ---------- connecting ---------- */
+
+    private void showConnect(String why) {
+        onRemote = false;
+        base = null;
+        web.loadUrl("file:///android_asset/connect.html#" + why);
+    }
+
+    /** Called by the connect page once it has loaded. */
+    private void autoConnect() {
+        final String saved = prefs.getString("base", null);
+        if (saved == null) { startSearch(); return; }
+        js("ohState('checking')");
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean ok = probe(saved);
+                ui.post(new Runnable() { public void run() { if (ok) loadRemote(saved); else startSearch(); } });
+            }
+        }).start();
+    }
+
+    private void manual(String typed) {
+        String a = typed == null ? "" : typed.trim().replaceFirst("(?i)^https?://", "");
+        int slash = a.indexOf('/');
+        if (slash >= 0) a = a.substring(0, slash);
+        if (a.isEmpty()) { js("ohManualFailed('Type the address shown on the wall')"); return; }
+        if (!a.contains(":")) a = a + ":8080";
+        final String b = "http://" + a;
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean ok = probe(b);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (ok) loadRemote(b);
+                        else js("ohManualFailed('No Overhead at that address. Check it, and that the phone is on the same Wi-Fi.')");
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private boolean probe(String b) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(b + "/manifest.webmanifest").openConnection();
+            c.setConnectTimeout(1800);
+            c.setReadTimeout(1800);
+            c.setUseCaches(false);
+            if (c.getResponseCode() != 200) return false;
+            InputStream in = c.getInputStream();
+            byte[] buf = new byte[512];
+            int n = in.read(buf);
+            in.close();
+            return n > 0 && new String(buf, 0, n, "UTF-8").contains("Overhead");
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    private void loadRemote(String b) {
+        stopSearch();
+        base = b;
+        prefs.edit().putString("base", b).apply();
+        String url = b + "/";
+        if (pendingShare != null) {
+            try { url += "?url=" + URLEncoder.encode(pendingShare, "UTF-8"); } catch (Exception ignored) { }
+            pendingShare = null;
+        }
+        web.loadUrl(url);
+    }
+
+    /* The laptop sends a small UDP message to the whole Wi-Fi every 1.5 seconds. */
+    private void startSearch() {
+        if (searching) return;
+        searching = true;
+        js("ohState('searching')");
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm != null) { lock = wm.createMulticastLock("overhead"); lock.setReferenceCounted(false); lock.acquire(); }
+        } catch (Exception ignored) { }
+        new Thread(new Runnable() {
+            public void run() {
+                DatagramSocket sock = null;
+                try {
+                    sock = new DatagramSocket(null);
+                    sock.setReuseAddress(true);
+                    sock.setBroadcast(true);
+                    sock.bind(new InetSocketAddress(BEACON_PORT));
+                    sock.setSoTimeout(1000);
+                    byte[] buf = new byte[2048];
+                    while (searching) {
+                        try {
+                            DatagramPacket p = new DatagramPacket(buf, buf.length);
+                            sock.receive(p);
+                            JSONObject j = new JSONObject(new String(p.getData(), 0, p.getLength(), "UTF-8"));
+                            if (!"overhead".equals(j.optString("app"))) continue;
+                            final String b = "http://" + p.getAddress().getHostAddress() + ":" + j.optInt("port", 8080);
+                            searching = false;
+                            ui.post(new Runnable() { public void run() { loadRemote(b); } });
+                        } catch (SocketTimeoutException ignored) {
+                        } catch (Exception ignored) { }
+                    }
+                } catch (Exception e) {
+                    searching = false;
+                    ui.post(new Runnable() { public void run() { js("ohState('nosocket')"); } });
+                } finally {
+                    if (sock != null) sock.close();
+                }
+            }
+        }).start();
+    }
+
+    private void stopSearch() {
+        searching = false;
+        try { if (lock != null && lock.isHeld()) lock.release(); } catch (Exception ignored) { }
+    }
+
+    /* ---------- sharing a link from another app ---------- */
+
+    private static final Pattern LINK = Pattern.compile("https?://\\S+");
+
+    private void takeShare(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return;
+        String text = i.getStringExtra(Intent.EXTRA_TEXT);
+        if (text == null) return;
+        Matcher m = LINK.matcher(text);
+        if (!m.find()) return;
+        pendingShare = m.group();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeShare(intent);
+        if (pendingShare != null && onRemote) {
+            js("ohShare(" + JSONObject.quote(pendingShare) + ")");
+            pendingShare = null;
+        }
+    }
+
+    /* ---------- buttons ---------- */
+
+    @Override
+    public boolean onKeyDown(int code, KeyEvent e) {
+        if (onRemote && prefs.getBoolean("volkeys", true) && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            js("window.ohVolume && ohVolume(" + (code == KeyEvent.KEYCODE_VOLUME_UP ? 1 : -1) + ")");
+            return true;
+        }
+        return super.onKeyDown(code, e);
+    }
+
+    @Override
+    public boolean onKeyUp(int code, KeyEvent e) {
+        if (onRemote && prefs.getBoolean("volkeys", true) && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)) return true;
+        return super.onKeyUp(code, e);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        if (!onRemote) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.ohBack && ohBack()) ? '1' : '0'", new android.webkit.ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if (!"\"1\"".equals(v)) finish();
+            }
+        });
+    }
+
+    /* ---------- nothing runs in the background ---------- */
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.resumeTimers();
+        if (onRemote) js("window.ohWake && ohWake()");
+    }
+
+    @Override
+    protected void onPause() {
+        if (onRemote) js("window.ohSleep && ohSleep()");
+        web.onPause();
+        web.pauseTimers();
+        super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        stopSearch();
+        super.onStop();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (!onRemote && base == null && web.getUrl() != null && web.getUrl().startsWith("file:")) startSearch();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopSearch();
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+
+    /* ---------- helpers ---------- */
+
+    private void js(String code) {
+        if (web != null) web.evaluateJavascript("try{" + code + "}catch(e){}", null);
+    }
+
+    private void openOutside(String u) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (ActivityNotFoundException ignored) { }
+    }
+
+    private void vibrate(int ms) {
+        try {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            int d = Math.max(1, Math.min(ms, 60));
+            if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+            else v.vibrate(d);
+        } catch (Exception ignored) { }
+    }
+
+    /** What the pages can ask the app to do. */
+    private class Bridge {
+        @JavascriptInterface public void start() { ui.post(new Runnable() { public void run() { autoConnect(); } }); }
+        @JavascriptInterface public void connect(final String address) { ui.post(new Runnable() { public void run() { manual(address); } }); }
+        @JavascriptInterface public void search() { ui.post(new Runnable() { public void run() { stopSearch(); startSearch(); } }); }
+        @JavascriptInterface public void forget() {
+            ui.post(new Runnable() { public void run() { prefs.edit().remove("base").apply(); showConnect("forget"); } });
+        }
+        @JavascriptInterface public void vibrate(int ms) { MainActivity.this.vibrate(ms); }
+        @JavascriptInterface public boolean volumeKeys() { return prefs.getBoolean("volkeys", true); }
+        @JavascriptInterface public void setVolumeKeys(boolean on) { prefs.edit().putBoolean("volkeys", on).apply(); }
+        @JavascriptInterface public String version() { return "1.0"; }
+    }
+}

@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.overhead.remote'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.overhead.remote'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // The signing key is never stored in this public repo. The build gets it from the
+    // OVERHEAD_KEYSTORE secret, or makes a fresh one (then a new APK won't install over an old one).
+    def keyFile = file('overhead-remote.jks')
+    signingConfigs {
+        overhead {
+            storeFile keyFile
+            storePassword System.getenv('OVERHEAD_KEY_PASSWORD') ?: 'overhead-remote'
+            keyAlias 'overhead'
+            keyPassword System.getenv('OVERHEAD_KEY_PASSWORD') ?: 'overhead-remote'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile.exists()) signingConfig signingConfigs.overhead
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

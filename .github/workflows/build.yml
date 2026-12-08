@@ -1,0 +1,37 @@
+name: Build the Overhead remote
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.OVERHEAD_KEYSTORE }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > app/overhead-remote.jks
+          else
+            keytool -genkeypair -keystore app/overhead-remote.jks -storetype PKCS12 -storepass overhead-remote -keypass overhead-remote \
+              -alias overhead -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Overhead remote"
+          fi
+      - name: Build the APK
+        env:
+          OVERHEAD_KEY_PASSWORD: ${{ secrets.OVERHEAD_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk Overhead-remote.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Overhead-remote
+          path: Overhead-remote.apk

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Overhead</title>
+<style>
+@font-face{font-family:'Manrope';font-weight:200 800;src:url(manrope.woff2) format('woff2')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#08080d;color:#f4f5fb;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;user-select:none}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5}
+.mark{position:relative;width:150px;height:150px;margin-bottom:34px}
+.mark .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(170,160,255,.5);animation:ping 2.4s cubic-bezier(.2,.6,.3,1) infinite;opacity:0}
+.mark .ring:nth-child(2){animation-delay:.8s}.mark .ring:nth-child(3){animation-delay:1.6s}
+@keyframes ping{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.mark .core{position:absolute;inset:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#9d8ff8,#5b4bd6);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 18px 40px -10px rgba(91,75,214,.8)}
+.mark .core svg{width:38px;height:38px}
+.done .ring{animation:none}
+h1{font-size:25px;font-weight:700;margin:0 0 10px}
+p{margin:0;color:rgba(232,235,248,.62);font-size:15px;line-height:1.6;max-width:330px}
+#help{margin-top:30px;width:100%;max-width:360px;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#help.on{opacity:1;transform:none;pointer-events:auto}
+.card{border-radius:22px;padding:18px;background:rgba(255,255,255,.065);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07);text-align:left}
+.card b{display:block;font-size:14px;margin-bottom:8px}
+.card ol{margin:0;padding-left:18px;color:rgba(232,235,248,.7);font-size:13.5px;line-height:1.65}
+input{width:100%;margin-top:14px;border:0;outline:0;border-radius:16px;padding:15px 16px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:inherit;font-size:17px;color:#fff}
+input:focus{box-shadow:inset 0 0 0 1.5px rgba(170,160,255,.7)}
+button{margin-top:10px;width:100%;height:52px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(160deg,#9d8ff8,#6d5ce8);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+button:active{transform:scale(.97)}
+#err{min-height:20px;margin-top:10px;color:#fca5a5;font-size:13.5px;text-align:left}
+</style>
+</head>
+<body>
+<div class="bg"><i style="width:70vw;height:70vw;left:-20vw;top:-10vw;background:#4c3fb0"></i><i style="width:60vw;height:60vw;right:-25vw;top:45vh;background:#173a7a"></i></div>
+<div class="mark" id="mark"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5h8v3H8z M12 3v2 M9 8l-4 9h14l-4-9 M4 20h16"/></svg></div></div>
+<h1 id="t">Looking for your laptop</h1>
+<p id="s">Keep Overhead open on the laptop. The phone has to be on the same Wi-Fi.</p>
+<div id="help">
+  <div class="card">
+    <b>Not finding it?</b>
+    <ol><li>Open Overhead on the laptop.</li><li>Check that the phone and the laptop are on the same Wi-Fi.</li><li>On the laptop, the Wi-Fi has to be set to Private, and Overhead allowed in the firewall.</li></ol>
+  </div>
+  <input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Or type the address on the wall">
+  <div id="err"></div>
+  <button id="go">Connect</button>
+</div>
+<script>
+const A = window.OverheadApp, $ = s => document.querySelector(s);
+let helpT = null;
+const why = location.hash.slice(1);
+const STATES = {
+  checking: ['Connecting', 'Reaching your laptop.'],
+  searching: ['Looking for your laptop', 'Keep Overhead open on the laptop. The phone has to be on the same Wi-Fi.'],
+  nosocket: ['Can’t look for the laptop', 'Type the address shown on the wall, under Settings, then Phone remote.'],
+  lost: ['Lost the laptop', 'Looking for it again. Is Overhead still open?']
+};
+window.ohState = k => {
+  let [t, s] = STATES[k] || STATES.searching;
+  if (k === 'searching' && why === 'lost') [t, s] = STATES.lost;
+  $('#t').textContent = t; $('#s').textContent = s;
+  clearTimeout(helpT);
+  if (k === 'nosocket') $('#help').classList.add('on');
+  else if (k === 'searching') helpT = setTimeout(() => $('#help').classList.add('on'), 7000);
+};
+window.ohManualFailed = msg => { $('#err').textContent = msg; $('#go').textContent = 'Connect'; };
+$('#go').addEventListener('click', () => { const v = $('#addr').value.trim(); if (!v) { $('#err').textContent = 'Type the address shown on the wall'; return; } $('#err').textContent = ''; $('#go').textContent = 'Connecting…'; if (A) A.connect(v); });
+$('#addr').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#go').click(); } });
+if (why === 'forget') { $('#help').classList.add('on'); }
+if (A) A.start(); else ohState('nosocket');
+</script>
+</body>
+</html>

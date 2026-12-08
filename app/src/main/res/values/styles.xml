@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF08080D</color>
+    <color name="icon_bg">#FF16122E</color>
+    <style name="Overhead" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorBackground">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:colorAccent">#FF9D8FF8</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
